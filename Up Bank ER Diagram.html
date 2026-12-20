@@ -1,0 +1,641 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Up Bank ER Diagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: the course's black-and-gold ER canvas, now a workbench. Toolbar on top, a pannable/zoomable board of draggable tables with live connectors, an edit panel that slides in on the right, and auto-written relationship notes underneath. */
+:root{
+  --bg:#0D0D0D; --panel:#151515; --panel-2:#1C1C1C; --panel-3:#242424; --line:#2C2C2C; --line-2:#3A3A3A;
+  --ink:#F2F2F2; --muted:#8E8E8E; --dim:#5E5E5E;
+  --gold:#F5C518; --gold-ink:#0D0D0D; --gold-soft:rgba(245,197,24,.14);
+  --green:#6FBA6F; --green-bg:#162016; --red:#FF7A7A; --red-bg:#2A1515;
+  --f-body:'IBM Plex Sans','Segoe UI',Calibri,Arial,sans-serif; --f-mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.hdr{background:#141414;border-bottom:3px solid var(--gold);padding-block:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.hl{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:20px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;letter-spacing:-1px;flex:none}
+.ht{font-size:19px;font-weight:700;color:var(--gold);margin:0}
+.hs{font-size:12px;color:var(--muted);margin-top:2px}
+.hr{font-size:11px;color:var(--dim);text-align:right;font-family:var(--f-mono)}
+.hr b{color:var(--gold);font-weight:500}
+
+/* toolbar */
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:10px;background:#111;border-bottom:1px solid var(--line)}
+.tb{background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;height:34px;padding:0 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.tb:disabled{opacity:.35;cursor:default}
+.tb.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.tb.pri:hover{color:var(--gold-ink);filter:brightness(1.08)}
+.tb.warn{border-color:var(--red);color:var(--red)}
+.sep{width:1px;height:22px;background:var(--line-2);margin:0 2px}
+.zoomv{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:44px;text-align:center}
+.hint{margin-left:auto;font-size:12px;color:var(--dim)}
+
+/* legend */
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-block:8px;font-size:12px;color:#aaa;border-bottom:1px solid var(--line)}
+.legend .lt{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.legend span.it{display:inline-flex;align-items:center;gap:6px}
+.ln{width:30px;height:0;border-top:2px solid var(--gold)}
+.ln.d{border-top:2px dashed #666}
+
+/* workspace */
+.work{display:grid;grid-template-columns:minmax(0,1fr);height:max(480px,calc(100vh - 205px))}
+.work.open{grid-template-columns:minmax(0,1fr) 400px}
+.vp{position:relative;overflow:auto;background:var(--bg);background-image:radial-gradient(circle at 1px 1px,#262626 1px,transparent 0);background-size:22px 22px;min-width:0}
+.sizer{position:relative}
+.board{position:absolute;left:0;top:0;transform-origin:0 0}
+.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.links .hit{pointer-events:stroke;cursor:pointer}
+.empty{position:absolute;left:40px;top:40px;color:var(--muted);font-size:15px;max-width:420px}
+
+/* tables */
+.tbl{position:absolute;background:#1A1A1A;border:2px solid var(--line-2);border-radius:10px;min-width:250px;max-width:380px;box-shadow:0 8px 28px rgba(0,0,0,.6);user-select:none}
+.tbl:hover{border-color:#5a5a5a}
+.tbl.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft),0 8px 32px rgba(0,0,0,.6);z-index:5}
+.tbl.rel{border-color:#7a6a1c}
+.th{background:var(--gold);color:var(--gold-ink);padding:8px 12px;display:flex;align-items:center;gap:8px;border-radius:7px 7px 0 0;cursor:grab;touch-action:none}
+.th:active{cursor:grabbing}
+.tn{font-family:var(--f-mono);font-weight:800;font-size:13.5px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc{margin-left:auto;background:rgba(0,0,0,.22);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.tbl.muted .th{background:#3A3A3A;color:#d4d4d4}
+.tbl.muted .tc{background:rgba(255,255,255,.1)}
+.tr{display:flex;align-items:center;gap:8px;padding:5px 12px;border-top:1px solid #232323;font-size:12px;cursor:pointer;white-space:nowrap}
+.tr:hover{background:#222}
+.tr.hl{background:var(--gold-soft)}
+.tr.hl2{background:rgba(245,197,24,.08)}
+.bd{font-family:var(--f-mono);font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:3px;min-width:30px;text-align:center;flex:none}
+.bd.pk{background:var(--gold);color:#000}
+.bd.fk{background:#1A1A1A;color:var(--gold);border:1px solid var(--gold)}
+.bd.col{background:#222;color:#888;border:1px solid #2e2e2e}
+.bd.gen{background:var(--green-bg);color:var(--green);border:1px solid #3a6a3a}
+.cn{font-family:var(--f-mono);color:#E6E6E6;flex:1;overflow:hidden;text-overflow:ellipsis}
+.ct{font-family:var(--f-mono);font-size:10.5px;color:#7a7a7a;text-align:right}
+.ct i{font-style:normal;color:#a58a1a;margin-left:5px}
+.tnote{padding:6px 12px 8px;border-top:1px solid #232323;font-size:10.5px;color:var(--dim);font-style:italic;white-space:normal}
+
+/* inspector */
+.insp{background:var(--panel);border-left:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:14px;padding:16px;min-width:0}
+.ih{display:flex;align-items:center;gap:8px}
+.ih h2{font-size:15px;margin:0;color:var(--gold);font-weight:700}
+.ih .x{margin-left:auto;background:none;border:1px solid var(--line-2);border-radius:7px;width:30px;height:30px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span,.lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+input[type=text],select,textarea{background:var(--panel-2);border:1px solid var(--line-2);border-radius:7px;padding:7px 9px;min-width:0;width:100%}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:#ccc}
+.warns{display:flex;flex-direction:column;gap:6px}
+.warns p{margin:0;background:var(--red-bg);border:1px solid #5a2a2a;color:#ffb3b3;border-radius:7px;padding:7px 10px;font-size:12.5px}
+.colsh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.icols{display:flex;flex-direction:column;gap:8px}
+.icol{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.icol.on{border-color:var(--gold)}
+.irow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.iflags{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.flag{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:11px;font-weight:700;border:1px solid var(--line-2);border-radius:6px;padding:3px 7px;cursor:pointer;color:var(--muted)}
+.flag input{position:absolute;opacity:0;pointer-events:none}
+.flag.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.flag.fkon{background:#1A1A1A;color:var(--gold);border-color:var(--gold)}
+.ib{background:var(--panel-3);border:1px solid var(--line-2);border-radius:6px;height:26px;min-width:26px;padding:0 7px;font-size:12px}
+.ib:hover{border-color:var(--gold);color:var(--gold)}
+.ib.del:hover{border-color:var(--red);color:var(--red)}
+.ib.push{margin-left:auto}
+.imore{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px dashed var(--line-2);padding-top:8px}
+.imore .full{grid-column:1/-1}
+.fkbox{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#121212;border:1px solid var(--line);border-radius:8px;padding:8px}
+.fkbox .lbl{grid-column:1/-1;color:var(--gold)}
+pre.sql{margin:0;background:#0A0A0A;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--f-mono);font-size:12px;line-height:1.55;overflow:auto;white-space:pre;color:#ddd}
+.k{color:var(--gold);font-weight:700}.s{color:#8fd19e}.n{color:#ff9f7a}.c{color:#6a6a6a}.t{color:#9bb8ff}
+details summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+details[open] summary{margin-bottom:8px}
+.dz{display:flex;gap:8px;flex-wrap:wrap}
+
+/* relationship notes */
+.notes{padding-block:16px 8px;display:flex;flex-direction:column;gap:10px}
+.notes h3{margin:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:#1A1A1A;border:1px solid var(--line);border-left:3px solid var(--gold);padding:10px 14px;border-radius:6px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.card.soft{border-left-color:#666}
+.card:hover{border-color:#444;border-left-color:var(--gold)}
+.card b{font-size:12px;color:var(--gold)}
+.card.soft b{color:#bbb}
+.card span{font-size:12px;color:#999;line-height:1.5}
+.foot{text-align:center;padding-block:14px 18px;color:#555;font-size:11px;border-top:1px solid #1A1A1A;margin-top:8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:30;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbox{width:min(860px,100%);max-height:100%;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.mtabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.mtab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font-weight:600;color:var(--muted)}
+.mtab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold)}
+.mtabs .x{margin-left:auto;background:none;border:1px solid var(--line-2);border-radius:7px;width:30px;height:30px;align-self:center;margin-bottom:6px}
+.mbody{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
+.mbody pre.sql{max-height:60vh}
+.mbody textarea{min-height:300px;font-family:var(--f-mono);font-size:12.5px;line-height:1.5;resize:vertical}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:12.5px;color:var(--muted)}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+
+@media (max-width:900px){
+  .work,.work.open{grid-template-columns:minmax(0,1fr);height:max(440px,calc(100vh - 260px))}
+  .insp{position:fixed;left:0;right:0;bottom:0;max-height:72vh;border-left:0;border-top:2px solid var(--gold);z-index:20;border-radius:14px 14px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .hint{display:none}
+  .hr{text-align:left}
+}
+</style>
+
+<header class="hdr pad">
+  <div class="hl"><div class="logo">UB</div><div><h1 class="ht">Up Bank ER Diagram</h1><div class="hs" id="stats">MySQL with MySQL Workbench · Kaushik N</div></div></div>
+  <div class="hr">Database: <b>upbank</b><br>Engine: InnoDB · Charset: utf8mb4<br>© 2026 Kaushik N. All Rights Reserved.</div>
+</header>
+
+<div class="tools pad" role="toolbar" aria-label="Diagram tools">
+  <button class="tb pri" id="b-add">+ Table</button>
+  <button class="tb" id="b-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button class="tb" id="b-redo" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+  <span class="sep"></span>
+  <button class="tb" id="b-zo" aria-label="Zoom out">−</button><span class="zoomv" id="zoomv">100%</span><button class="tb" id="b-zi" aria-label="Zoom in">+</button>
+  <button class="tb" id="b-fit">Fit</button>
+  <span class="sep"></span>
+  <button class="tb" id="b-sql">SQL · copy or import</button>
+  <button class="tb" id="b-reset">Reset to Up Bank</button>
+  <span class="hint">Drag a table by its header · click a table to edit · click a column to trace its links</span>
+</div>
+
+<div class="legend pad">
+  <span class="lt">Legend</span>
+  <span class="it"><span class="bd pk">PK</span>Primary key</span>
+  <span class="it"><span class="bd fk">FK</span>Foreign key</span>
+  <span class="it"><span class="bd col">col</span>Column</span>
+  <span class="it"><span class="bd gen">GEN</span>Generated</span>
+  <span class="it"><span class="ln"></span>Enforced foreign key (crow’s foot = many)</span>
+  <span class="it"><span class="ln d"></span>Logical reference, not enforced</span>
+</div>
+
+<div class="work" id="work">
+  <div class="vp" id="vp"><div class="sizer" id="sizer"><div class="board" id="board"><svg class="links" id="links"></svg></div></div></div>
+  <aside class="insp" id="insp" hidden aria-label="Edit table"></aside>
+</div>
+
+<section class="notes pad">
+  <h3>Relationships</h3>
+  <div class="cards" id="cards"></div>
+</section>
+<p class="foot">Up Bank Database · MySQL with MySQL Workbench Course · Edits save in this browser · © 2026 Kaushik N. All Rights Reserved.</p>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-label="SQL">
+    <div class="mtabs" role="tablist">
+      <button class="mtab" role="tab" data-tab="export" aria-selected="true">Copy SQL</button>
+      <button class="mtab" role="tab" data-tab="import" aria-selected="false">Import SQL</button>
+      <button class="x" id="m-close" aria-label="Close">✕</button>
+    </div>
+    <div class="mbody" id="tab-export">
+      <div class="mrow"><button class="tb pri" id="m-copy">Copy to clipboard</button><span class="msg" id="m-copymsg">CREATE TABLE statements in dependency order, ready for MySQL Workbench.</span></div>
+      <pre class="sql" id="m-sql" tabindex="0"></pre>
+    </div>
+    <div class="mbody" id="tab-import" hidden>
+      <p class="msg">Paste one or more <span class="mono">CREATE TABLE</span> statements. Columns, keys, defaults, checks and foreign keys are read from the SQL.</p>
+      <textarea id="m-in" spellcheck="false" aria-label="SQL to import"></textarea>
+      <div class="mrow"><button class="tb pri" id="m-merge">Add / update these tables</button><button class="tb" id="m-replace">Replace whole diagram</button><span class="msg" id="m-inmsg"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>'i'+Math.random().toString(36).slice(2,9);
+const ACTIONS=['RESTRICT','CASCADE','SET NULL','NO ACTION'];
+const TYPES=['INT','BIGINT','SMALLINT','TINYINT','DECIMAL(10,2)','DECIMAL(12,2)','DECIMAL(4,1)','DECIMAL(4,2)','FLOAT','DOUBLE','VARCHAR(50)','VARCHAR(100)','VARCHAR(255)','CHAR(6)','CHAR(10)','CHAR(12)','TEXT','DATE','DATETIME','TIMESTAMP','TIME','YEAR','BOOLEAN',"ENUM('a','b')",'JSON'];
+const KEY='ub-er-v3';
+
+/* ---------- default Up Bank model ---------- */
+function C(name,type,o){o=o||{};return {id:uid(),name,type,pk:!!o.pk,ai:!!o.ai,nn:!!o.nn,uq:!!o.uq,def:o.def||'',check:o.check||'',gen:o.gen||'',fkRef:o.fk||null,fk:null}}
+function defaults(){
+  const t=[
+    {name:'customers',x:500,y:40,note:'One row per person. A customer is a borrower if they have a loan and a saver if they have a deposit, or both.',cols:[
+      C('cust_id','INT',{pk:1,ai:1}),C('cust_name','VARCHAR(60)',{nn:1}),C('cust_mob','CHAR(10)',{uq:1,nn:1}),C('cust_email','VARCHAR(100)',{uq:1}),
+      C('cust_city','VARCHAR(50)',{nn:1}),C('cust_dob','DATE',{nn:1}),C('cust_income','INT'),
+      C('cust_credit_score','DECIMAL(4,1)',{check:'cust_credit_score BETWEEN 300.0 AND 900.0'}),
+      C('cust_is_loan_eligible','BOOLEAN',{nn:1,def:'TRUE'}),C('cust_joined_on','DATE',{nn:1,def:'(CURRENT_DATE)'})]},
+    {name:'kyc',x:20,y:140,note:'Exactly one KYC record per customer: cust_id is UNIQUE, which makes the link 1 : 1.',cols:[
+      C('kyc_id','INT',{pk:1,ai:1}),C('cust_id','INT',{nn:1,uq:1,fk:['customers','cust_id','RESTRICT','RESTRICT',true]}),
+      C('kyc_aadhar','CHAR(12)',{uq:1,nn:1}),C('kyc_pan','CHAR(10)',{uq:1,nn:1}),C('kyc_address','VARCHAR(255)',{nn:1}),
+      C('kyc_id_proof',"ENUM('aadhaar','passport','voter_id','driving_licence')",{nn:1}),
+      C('kyc_status',"ENUM('pending','verified','rejected','expired')",{nn:1,def:"'pending'"}),
+      C('kyc_verified_on','DATE'),C('kyc_verified_by','VARCHAR(50)')]},
+    {name:'loans',x:980,y:40,cols:[
+      C('loan_id','INT',{pk:1,ai:1}),C('loan_branch','VARCHAR(50)',{nn:1}),C('loan_type','VARCHAR(50)',{nn:1}),
+      C('interest_rate','DECIMAL(4,2)',{nn:1}),C('loan_amt','INT',{nn:1,check:'loan_amt > 0'}),C('time_period','INT',{nn:1}),
+      C('loan_status',"ENUM('applied','approved','rejected','disbursed','closed')",{nn:1}),
+      C('cust_id','INT',{nn:1,fk:['customers','cust_id','RESTRICT','RESTRICT',true]})]},
+    {name:'deposits',x:980,y:420,note:'time_period is in months; NULL for a savings account, which has no fixed term.',cols:[
+      C('dep_id','INT',{pk:1,ai:1}),C('dep_branch','VARCHAR(50)',{nn:1}),
+      C('dep_type',"ENUM('savings','fixed_deposit','recurring_deposit')",{nn:1}),
+      C('interest_rate','DECIMAL(4,2)',{nn:1}),C('dep_amt','INT',{nn:1,check:'dep_amt > 0'}),C('time_period','INT'),
+      C('dep_nominee','VARCHAR(60)'),C('dep_status',"ENUM('active','matured','closed')",{nn:1,def:"'active'"}),
+      C('cust_id','INT',{nn:1,fk:['customers','cust_id','RESTRICT','RESTRICT',true]})]},
+    {name:'loan_repayments',x:1440,y:40,muted:true,note:'Extension for assignments, not in the class script. One row per EMI paid against a loan.',cols:[
+      C('rep_id','INT',{pk:1,ai:1}),C('loan_id','INT',{nn:1,fk:['loans','loan_id','RESTRICT','RESTRICT',true]}),
+      C('rep_date','DATE',{nn:1}),C('rep_amount','DECIMAL(12,2)',{nn:1,check:'rep_amount > 0'}),
+      C('rep_mode',"ENUM('upi','neft','auto_debit','cash')",{nn:1}),C('rep_status',"ENUM('paid','late','bounced')",{nn:1,def:"'paid'"})]}
+  ].map(x=>({id:uid(),name:x.name,x:x.x,y:x.y,muted:!!x.muted,note:x.note||'',cols:x.cols}));
+  const st={tables:t};
+  t.forEach(tb=>tb.cols.forEach(c=>{if(c.fkRef){const r=c.fkRef;const tt=findT(st,r[0]);const cc=tt&&tt.cols.find(z=>z.name===r[1]);
+    if(tt&&cc)c.fk={table:tt.id,col:cc.id,del:r[2],upd:r[3],enf:r[4]}}delete c.fkRef}));
+  return st;
+}
+function findT(st,name){name=String(name).toLowerCase();return st.tables.find(t=>t.name.toLowerCase()===name)}
+const T=id=>state.tables.find(t=>t.id===id);
+const Col=(t,id)=>t&&t.cols.find(c=>c.id===id);
+
+/* ---------- state, history, storage ---------- */
+let state,hist=[],hi=-1,sel={t:null,c:null},zoom=1,open=new Set();
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tables))state=p}}catch(e){}
+if(!state)state=defaults();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function commit(){const s=JSON.stringify(state);if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;save();undoBtns()}
+function undoBtns(){$('b-undo').disabled=hi<=0;$('b-redo').disabled=hi>=hist.length-1}
+function restore(i){hi=i;state=JSON.parse(hist[hi]);if(sel.t&&!T(sel.t))sel={t:null,c:null};save();renderAll();undoBtns()}
+$('b-undo').onclick=()=>{if(hi>0)restore(hi-1)};
+$('b-redo').onclick=()=>{if(hi<hist.length-1)restore(hi+1)};
+
+/* ---------- SQL generation ---------- */
+function colLine(c,w,singlePk){
+  let s=c.name.padEnd(w)+' '+c.type;
+  if(c.gen)s+=' GENERATED ALWAYS AS ('+c.gen+') STORED';
+  if(c.pk&&singlePk)s+=' PRIMARY KEY';
+  if(c.ai)s+=' AUTO_INCREMENT';
+  if(c.uq&&!c.pk)s+=' UNIQUE';
+  if(c.nn&&!c.pk)s+=' NOT NULL';
+  if(c.def)s+=' DEFAULT '+c.def;
+  if(c.check)s+=' CHECK ('+c.check+')';
+  return s;
+}
+function tableSQL(t){
+  const pks=t.cols.filter(c=>c.pk),w=Math.max(4,...t.cols.map(c=>c.name.length));
+  const lines=t.cols.map(c=>'  '+colLine(c,w,pks.length===1));
+  if(pks.length>1)lines.push('  PRIMARY KEY ('+pks.map(c=>c.name).join(', ')+')');
+  const soft=[];
+  t.cols.forEach(c=>{if(!c.fk)return;const rt=T(c.fk.table),rc=Col(rt,c.fk.col);if(!rt||!rc)return;
+    if(c.fk.enf)lines.push('  FOREIGN KEY ('+c.name+') REFERENCES '+rt.name+'('+rc.name+')\n    ON DELETE '+c.fk.del+'\n    ON UPDATE '+c.fk.upd);
+    else soft.push('-- '+t.name+'.'+c.name+' refers to '+rt.name+'('+rc.name+'), not enforced');});
+  return (t.note?'-- '+t.note+'\n':'')+'CREATE TABLE '+t.name+' (\n'+lines.join(',\n')+'\n);'+(soft.length?'\n'+soft.join('\n'):'');
+}
+function orderedTables(){
+  const out=[],done=new Set(),busy=new Set();
+  const visit=t=>{if(done.has(t.id)||busy.has(t.id))return;busy.add(t.id);
+    t.cols.forEach(c=>{if(c.fk&&c.fk.enf&&c.fk.table!==t.id){const r=T(c.fk.table);if(r)visit(r)}});busy.delete(t.id);done.add(t.id);out.push(t)};
+  state.tables.forEach(visit);return out;
+}
+function fullSQL(){return '-- Up Bank schema, generated from the ER diagram\nCREATE DATABASE IF NOT EXISTS upbank;\nUSE upbank;\n\n'+orderedTables().map(tableSQL).join('\n\n')}
+const SQLKW=/\b(CREATE|TABLE|DATABASE|IF|NOT|EXISTS|USE|PRIMARY|KEY|AUTO_INCREMENT|UNIQUE|NULL|DEFAULT|CHECK|FOREIGN|REFERENCES|ON|DELETE|UPDATE|RESTRICT|CASCADE|SET|NO|ACTION|GENERATED|ALWAYS|AS|STORED|BETWEEN|AND|TRUE|FALSE)\b/g;
+function hlSQL(src){
+  return src.split('\n').map(line=>{
+    const ci=line.indexOf('--');let code=ci>=0?line.slice(0,ci):line,cm=ci>=0?line.slice(ci):'';
+    let out='',last=0;const re=/('[^']*'|"[^"]*")/g;let m;
+    const word=s=>esc(s).replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+    while((m=re.exec(code))){out+=word(code.slice(last,m.index))+'<span class="s">'+esc(m[0])+'</span>';last=re.lastIndex}
+    out+=word(code.slice(last));
+    return out+(cm?'<span class="c">'+esc(cm)+'</span>':'');
+  }).join('\n');
+}
+
+/* ---------- board rendering ---------- */
+const board=$('board'),links=$('links'),vp=$('vp'),sizer=$('sizer');
+function badge(c){return c.pk?['pk','PK']:c.fk?['fk','FK']:c.gen?['gen','GEN']:['col','col']}
+function flags(c){const f=[];if(c.pk&&c.fk)f.push('FK');if(c.ai)f.push('AI');if(c.uq&&!c.pk)f.push('UQ');if(c.nn&&!c.pk)f.push('NN');if(c.def)f.push('DEF');if(c.check)f.push('CHK');return f}
+function shortType(t){return t.length>18?t.slice(0,t.indexOf('(')>0?t.indexOf('('):16)+(t.indexOf('(')>0?'(…)':'…'):t}
+function relatedCols(){
+  const set=new Set();if(!sel.c)return set;const t=T(sel.t),c=Col(t,sel.c);if(!c)return set;
+  if(c.fk)set.add(c.fk.table+':'+c.fk.col);
+  state.tables.forEach(tt=>tt.cols.forEach(cc=>{if(cc.fk&&cc.fk.table===sel.t&&cc.fk.col===sel.c)set.add(tt.id+':'+cc.id)}));
+  return set;
+}
+function relatedTables(){const s=new Set();if(!sel.t)return s;
+  state.tables.forEach(t=>t.cols.forEach(c=>{if(!c.fk)return;if(t.id===sel.t)s.add(c.fk.table);if(c.fk.table===sel.t)s.add(t.id)}));s.delete(sel.t);return s}
+function renderBoard(){
+  board.querySelectorAll('.tbl').forEach(e=>e.remove());
+  const rc=relatedCols(),rt=relatedTables();
+  state.tables.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='tbl'+(t.muted?' muted':'')+(sel.t===t.id?' sel':'')+(rt.has(t.id)?' rel':'');
+    el.dataset.id=t.id;el.style.left=t.x+'px';el.style.top=t.y+'px';
+    el.innerHTML='<div class="th"><span class="tn">'+esc(t.name)+'</span><span class="tc">'+t.cols.length+' cols</span></div>'+
+      t.cols.map(c=>{const b=badge(c),f=flags(c);const hl=(sel.t===t.id&&sel.c===c.id)?' hl':rc.has(t.id+':'+c.id)?' hl2':'';
+        return '<div class="tr'+hl+'" data-c="'+c.id+'" title="'+esc(colLine(c,0,true).trim())+'"><span class="bd '+b[0]+'">'+b[1]+'</span><span class="cn">'+esc(c.name)+'</span><span class="ct">'+esc(shortType(c.type))+(f.length?'<i>'+f.join(' ')+'</i>':'')+'</span></div>'}).join('')+
+      (t.note?'<div class="tnote">'+esc(t.note)+'</div>':'');
+    board.appendChild(el);
+  });
+  if(!state.tables.length){const e=document.createElement('div');e.className='tbl empty';e.style.cssText='position:absolute;left:40px;top:40px;border:0;background:none;box-shadow:none';e.innerHTML='<p class="empty" style="position:static">The diagram is empty. Use <b>+ Table</b>, or paste CREATE TABLE statements under <b>SQL · copy or import</b>.</p>';board.appendChild(e)}
+  sizeBoard();drawLinks();renderCards();
+  $('stats').textContent='MySQL with MySQL Workbench · Kaushik N · '+state.tables.length+' tables · '+countRels()+' relationships';
+}
+function countRels(){let n=0;state.tables.forEach(t=>t.cols.forEach(c=>{if(c.fk&&T(c.fk.table))n++}));return n}
+function boxOf(id){const el=board.querySelector('.tbl[data-id="'+id+'"]');return el?{el,l:el.offsetLeft,r:el.offsetLeft+el.offsetWidth,t:el.offsetTop,b:el.offsetTop+el.offsetHeight}:null}
+function rowY(box,cid){const r=box.el.querySelector('.tr[data-c="'+cid+'"]');return r?box.t+r.offsetTop+r.offsetHeight/2:box.t+20}
+function sizeBoard(){
+  let W=0,H=0;board.querySelectorAll('.tbl').forEach(e=>{W=Math.max(W,e.offsetLeft+e.offsetWidth);H=Math.max(H,e.offsetTop+e.offsetHeight)});
+  W=Math.max(W+260,vp.clientWidth/zoom);H=Math.max(H+220,vp.clientHeight/zoom);
+  board.style.width=W+'px';board.style.height=H+'px';links.setAttribute('width',W);links.setAttribute('height',H);
+  board.style.transform='scale('+zoom+')';sizer.style.width=W*zoom+'px';sizer.style.height=H*zoom+'px';
+  $('zoomv').textContent=Math.round(zoom*100)+'%';
+}
+function drawLinks(){
+  let out='';const any=!!sel.t;
+  state.tables.forEach(t=>t.cols.forEach(c=>{
+    if(!c.fk)return;const pt=T(c.fk.table);if(!pt||!Col(pt,c.fk.col))return;
+    const s=boxOf(t.id),p=boxOf(pt.id);if(!s||!p)return;
+    const y1=rowY(s,c.id),y2=rowY(p,c.fk.col);let x1,x2,d1,d2,path;
+    if(t.id!==pt.id&&s.r+40<p.l){x1=s.r;x2=p.l;d1=1;d2=-1}
+    else if(t.id!==pt.id&&p.r+40<s.l){x1=s.l;x2=p.r;d1=-1;d2=1}
+    else{x1=s.r;x2=p.r;d1=1;d2=1}
+    const a1=x1+d1*22,a2=x2+d2*22;
+    if(d1!==d2){const k=Math.max(40,Math.abs(a2-a1)/2);path='M'+x1+' '+y1+'H'+a1+'C'+(a1+d1*k)+' '+y1+','+(a2+d2*k)+' '+y2+','+a2+' '+y2+'H'+x2}
+    else{const cx=Math.max(a1,a2)+60;path='M'+x1+' '+y1+'H'+a1+'C'+cx+' '+y1+','+cx+' '+y2+','+a2+' '+y2+'H'+x2}
+    const on=(sel.t===t.id&&(!sel.c||sel.c===c.id))||(sel.t===pt.id&&(!sel.c||sel.c===c.fk.col));
+    const col=c.fk.enf?'#F5C518':'#777',op=any&&!on?.22:1,w=on&&any?3:2,dash=c.fk.enf?'':' stroke-dasharray="7 5"';
+    let g='<g opacity="'+op+'" stroke="'+col+'" fill="none" stroke-width="'+w+'">';
+    g+='<path d="'+path+'"'+dash+'/>';
+    // child end: crow's foot (many) + optionality
+    const one=c.uq||(c.pk&&t.cols.filter(z=>z.pk).length===1);
+    g+=one?'<path d="M'+x1+' '+y1+'H'+(x1+d1*14)+'M'+(x1+d1*10)+' '+(y1-7)+'V'+(y1+7)+'"/>':'<path d="M'+(x1+d1*14)+' '+y1+'L'+x1+' '+(y1-7)+'M'+(x1+d1*14)+' '+y1+'L'+x1+' '+y1+'M'+(x1+d1*14)+' '+y1+'L'+x1+' '+(y1+7)+'"/>';
+    g+=c.nn||c.pk?'<path d="M'+(x1+d1*18)+' '+(y1-7)+'V'+(y1+7)+'"/>':'<circle cx="'+(x1+d1*20)+'" cy="'+y1+'" r="3.5" fill="#0D0D0D"/>';
+    // parent end: one (+ optional)
+    g+='<path d="M'+(x2+d2*8)+' '+(y2-7)+'V'+(y2+7)+'"/>';
+    g+=c.nn||c.pk?'<path d="M'+(x2+d2*14)+' '+(y2-7)+'V'+(y2+7)+'"/>':'<circle cx="'+(x2+d2*15)+'" cy="'+y2+'" r="3.5" fill="#0D0D0D"/>';
+    g+='</g>';
+    g+='<text x="'+(x1+d1*9)+'" y="'+(y1-11)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="'+col+'" opacity="'+op+'">'+(one?'1':'M')+'</text>';
+    g+='<text x="'+(x2+d2*9)+'" y="'+(y2-11)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#999" opacity="'+op+'">1</text>';
+    g+='<path class="hit" d="'+path+'" stroke="transparent" stroke-width="14" fill="none" data-t="'+t.id+'" data-c="'+c.id+'"/>';
+    out+=g;
+  }));
+  links.innerHTML=out;
+}
+function ruleText(child,parent,c,kind,act){
+  if(act==='CASCADE')return kind==='del'?'ON DELETE CASCADE: deleting a '+parent+' row also deletes its '+child+' rows.':'ON UPDATE CASCADE: changing '+parent+'’s key updates '+child+'.'+c+' too.';
+  if(act==='SET NULL')return kind==='del'?'ON DELETE SET NULL: deleting a '+parent+' row sets '+child+'.'+c+' to NULL.':'ON UPDATE SET NULL: changing '+parent+'’s key sets '+child+'.'+c+' to NULL.';
+  return kind==='del'?'ON DELETE '+act+': a '+parent+' row cannot be deleted while '+child+' rows point to it.':'ON UPDATE '+act+': '+parent+'’s key cannot change while '+child+' rows point to it.';
+}
+const one1=(t,c)=>c.uq||(c.pk&&t.cols.filter(z=>z.pk).length===1);
+function renderCards(){
+  const out=[];
+  state.tables.forEach(t=>t.cols.forEach(c=>{if(!c.fk)return;const p=T(c.fk.table),pc=Col(p,c.fk.col);if(!p||!pc)return;
+    if(!c.fk.enf){out.push('<button class="card soft" data-t="'+t.id+'" data-c="'+c.id+'"><b>'+esc(p.name)+' → '+esc(t.name)+' (logical)</b><span>'+esc(t.name)+'.'+esc(c.name)+' stores a '+esc(p.name)+'.'+esc(pc.name)+' value, but MySQL does not enforce it.</span></button>');return}
+    out.push('<button class="card" data-t="'+t.id+'" data-c="'+c.id+'"><b>'+esc(p.name)+' → '+esc(t.name)+(one1(t,c)?' (1 : 1)</b><span>One '+esc(p.name)+' row has at most one '+esc(t.name)+' row (the FK column is UNIQUE), linked by ':' (1 : M)</b><span>One '+esc(p.name)+' row can have many '+esc(t.name)+' rows, linked by ')+esc(t.name)+'.'+esc(c.name)+' → '+esc(p.name)+'.'+esc(pc.name)+'.'+(c.nn?'':' The link is optional (NULL allowed).')+'<br>'+esc(ruleText(t.name,p.name,c.name,'del',c.fk.del))+'<br>'+esc(ruleText(t.name,p.name,c.name,'upd',c.fk.upd))+'</span></button>')}));
+  $('cards').innerHTML=out.join('')||'<p class="msg">No foreign keys yet. Open a table, expand a column and choose what it references.</p>';
+}
+
+/* ---------- interactions on board ---------- */
+let drag=null;
+board.addEventListener('pointerdown',e=>{
+  const th=e.target.closest('.th');if(!th)return;const el=th.parentElement,t=T(el.dataset.id);if(!t)return;
+  e.preventDefault();th.setPointerCapture(e.pointerId);
+  drag={t,el,sx:e.clientX,sy:e.clientY,ox:t.x,oy:t.y,moved:false};
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=(e.clientX-drag.sx)/zoom,dy=(e.clientY-drag.sy)/zoom;
+  if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
+  drag.t.x=Math.max(0,Math.round((drag.ox+dx)/10)*10);drag.t.y=Math.max(0,Math.round((drag.oy+dy)/10)*10);
+  drag.el.style.left=drag.t.x+'px';drag.el.style.top=drag.t.y+'px';drawLinks();
+});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;
+  if(d.moved){sizeBoard();commit()}else selectTable(d.t.id,null)};
+board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',endDrag);
+board.addEventListener('click',e=>{
+  const row=e.target.closest('.tr');if(row){const tid=row.closest('.tbl').dataset.id;selectTable(tid,sel.t===tid&&sel.c===row.dataset.c?null:row.dataset.c);return}
+  const hit=e.target.closest('.hit');if(hit){selectTable(hit.dataset.t,hit.dataset.c);return}
+});
+vp.addEventListener('click',e=>{if(e.target===vp||e.target===sizer||e.target===board||e.target===links){sel={t:null,c:null};renderAll()}});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;selectTable(b.dataset.t,b.dataset.c);const box=boxOf(b.dataset.t);if(box)vp.scrollTo({left:Math.max(0,box.l*zoom-60),top:Math.max(0,box.t*zoom-60),behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'})});
+function selectTable(tid,cid){sel={t:tid,c:cid};if(cid)open.add(cid);renderAll()}
+
+/* ---------- inspector ---------- */
+const insp=$('insp');
+function warnings(t){
+  const w=[];if(!t.cols.some(c=>c.pk))w.push('No primary key yet. Tick PK on the column that identifies each row.');
+  const seen={};t.cols.forEach(c=>{const k=c.name.toLowerCase();if(seen[k])w.push('Two columns are named '+c.name+'. Column names must be unique.');seen[k]=1;
+    if(!/^[A-Za-z_]\w*$/.test(c.name))w.push(c.name+' has characters MySQL will need backticks for. Use letters, numbers and _.');
+    if(c.ai&&!c.pk&&!c.uq)w.push(c.name+' is AUTO_INCREMENT but not a key. Make it the PK.');
+    if(c.fk){const p=T(c.fk.table),pc=Col(p,c.fk.col);if(p&&pc){
+      const norm=s=>s.toUpperCase().replace(/\s+/g,'').replace(/\(.*\)/,m=>/^(INT|BIGINT|SMALLINT|TINYINT)/.test(s.toUpperCase())?'':m);
+      if(norm(c.type)!==norm(pc.type))w.push(c.name+' is '+c.type+' but '+p.name+'.'+pc.name+' is '+pc.type+'. A foreign key needs a matching type.');
+      if(!pc.pk&&!pc.uq)w.push(c.name+' points at '+p.name+'.'+pc.name+', which is not a primary or unique key.');
+      if(c.fk.del==='SET NULL'&&c.nn)w.push(c.name+' is NOT NULL, so ON DELETE SET NULL will fail. Untick NN or pick another rule.');}}});
+  if(state.tables.filter(x=>x.name.toLowerCase()===t.name.toLowerCase()).length>1)w.push('Another table is already called '+t.name+'.');
+  return w;
+}
+function opt(v,l,cur){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>'}
+function colEditor(t,c,i){
+  const isOpen=open.has(c.id),fk=c.fk;
+  const flag=(f,l)=>'<label class="flag'+(c[f]?' on':'')+'"><input type="checkbox" data-c="'+c.id+'" data-f="'+f+'"'+(c[f]?' checked':'')+'>'+l+'</label>';
+  let h='<div class="icol'+(sel.c===c.id?' on':'')+'" data-c="'+c.id+'">';
+  h+='<div class="irow"><input type="text" class="mono" id="cn-'+c.id+'" data-c="'+c.id+'" data-f="name" value="'+esc(c.name)+'" aria-label="Column name"><input type="text" class="mono" id="ct-'+c.id+'" data-c="'+c.id+'" data-f="type" list="types" value="'+esc(c.type)+'" aria-label="Data type"><button class="ib" data-act="more" data-c="'+c.id+'" aria-expanded="'+isOpen+'" title="More options">'+(isOpen?'▴':'▾')+'</button></div>';
+  h+='<div class="iflags">'+flag('pk','PK')+flag('nn','NN')+flag('uq','UQ')+flag('ai','AI')+(fk?'<span class="flag fkon">FK</span>':'')+
+     '<button class="ib push" data-act="up" data-c="'+c.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="ib" data-act="down" data-c="'+c.id+'" aria-label="Move down"'+(i===t.cols.length-1?' disabled':'')+'>↓</button><button class="ib del" data-act="delcol" data-c="'+c.id+'" aria-label="Delete column">✕</button></div>';
+  if(isOpen){
+    h+='<div class="imore">';
+    h+='<label class="fld"><span>Default</span><input type="text" class="mono" id="cd-'+c.id+'" data-c="'+c.id+'" data-f="def" value="'+esc(c.def)+'" placeholder="e.g. 1, TRUE, \'NA\'"></label>';
+    h+='<label class="fld"><span>Check</span><input type="text" class="mono" id="cc-'+c.id+'" data-c="'+c.id+'" data-f="check" value="'+esc(c.check)+'" placeholder="e.g. '+esc(c.name)+' > 0"></label>';
+    h+='<label class="fld full"><span>Generated as (expression)</span><input type="text" class="mono" id="cg-'+c.id+'" data-c="'+c.id+'" data-f="gen" value="'+esc(c.gen)+'" placeholder="e.g. quantity * unit_price"></label>';
+    h+='<div class="fkbox"><span class="lbl">Foreign key</span>';
+    h+='<label class="fld"><span>References table</span><select id="fkt-'+c.id+'" data-c="'+c.id+'" data-f="fkt">'+opt('','None',fk?'':'')+state.tables.map(x=>opt(x.id,x.name,fk?fk.table:'')).join('')+'</select></label>';
+    if(fk){const rt=T(fk.table);
+      h+='<label class="fld"><span>Column</span><select id="fkc-'+c.id+'" data-c="'+c.id+'" data-f="fkc">'+(rt?rt.cols.map(x=>opt(x.id,x.name+(x.pk?' (PK)':x.uq?' (UQ)':''),fk.col)).join(''):'')+'</select></label>';
+      h+='<label class="fld"><span>On delete</span><select id="fkd-'+c.id+'" data-c="'+c.id+'" data-f="del">'+ACTIONS.map(a=>opt(a,a,fk.del)).join('')+'</select></label>';
+      h+='<label class="fld"><span>On update</span><select id="fku-'+c.id+'" data-c="'+c.id+'" data-f="upd">'+ACTIONS.map(a=>opt(a,a,fk.upd)).join('')+'</select></label>';
+      h+='<label class="chk" style="grid-column:1/-1"><input type="checkbox" data-c="'+c.id+'" data-f="enf"'+(fk.enf?' checked':'')+'> Enforced by MySQL (untick for a logical, dashed reference)</label>';
+    }
+    h+='</div></div>';
+  }
+  return h+'</div>';
+}
+function renderInspector(){
+  const t=T(sel.t);$('work').classList.toggle('open',!!t);
+  if(!t){insp.hidden=true;return}
+  insp.hidden=false;
+  const keep=document.activeElement&&insp.contains(document.activeElement)?document.activeElement.id:null;
+  insp.innerHTML='<div class="ih"><h2>Edit table</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>'+
+    '<label class="fld"><span>Table name</span><input type="text" class="mono" id="t-name" data-tf="name" value="'+esc(t.name)+'"></label>'+
+    '<label class="fld"><span>Note (shown under the table)</span><input type="text" id="t-note" data-tf="note" value="'+esc(t.note)+'" placeholder="Optional"></label>'+
+    '<label class="chk"><input type="checkbox" id="t-muted" data-tf="muted"'+(t.muted?' checked':'')+'> Show as a helper table (grey header)</label>'+
+    '<div class="warns" id="warns"></div>'+
+    '<div class="colsh"><span class="lbl">Columns</span><button class="tb" data-act="addcol">+ Add column</button></div>'+
+    '<div class="icols">'+t.cols.map((c,i)=>colEditor(t,c,i)).join('')+'</div>'+
+    '<details id="t-sqlbox"'+(sqlOpen?' open':'')+'><summary>SQL for this table</summary><pre class="sql" id="t-sql"></pre></details>'+
+    '<div class="dz"><button class="tb" data-act="dup">Duplicate table</button><button class="tb warn" data-act="deltable" id="b-deltable">Delete table</button></div>';
+  insp.querySelector('#t-sqlbox').addEventListener('toggle',e=>{sqlOpen=e.target.open});
+  liveBits(t);
+  if(keep&&$(keep))$(keep).focus();
+}
+let sqlOpen=false;
+function liveBits(t){$('warns').innerHTML=warnings(t).map(w=>'<p>'+esc(w)+'</p>').join('');$('t-sql').innerHTML=hlSQL(tableSQL(t))}
+insp.addEventListener('input',e=>{
+  const t=T(sel.t);if(!t)return;const el=e.target;
+  if(el.dataset.tf){if(el.dataset.tf==='muted')return;t[el.dataset.tf]=el.value;renderBoard();liveBits(t);return}
+  const c=Col(t,el.dataset.c);if(!c||el.type==='checkbox'||el.tagName==='SELECT')return;
+  c[el.dataset.f]=el.value;renderBoard();liveBits(t);
+});
+insp.addEventListener('change',e=>{
+  const t=T(sel.t);if(!t)return;const el=e.target;
+  if(el.dataset.tf==='muted'){t.muted=el.checked;renderAll();commit();return}
+  if(el.dataset.tf){if(el.dataset.tf==='name')t.name=t.name.trim()||'new_table';commit();renderAll();return}
+  const c=Col(t,el.dataset.c);if(!c)return;const f=el.dataset.f;
+  if(el.type==='checkbox'){
+    if(f==='enf'){c.fk.enf=el.checked}else{c[f]=el.checked;if(f==='pk'&&el.checked)c.nn=true}
+  }else if(f==='fkt'){
+    if(!el.value)c.fk=null;else{const rt=T(el.value);const pk=rt.cols.find(x=>x.pk)||rt.cols[0];c.fk={table:rt.id,col:pk?pk.id:null,del:'RESTRICT',upd:'RESTRICT',enf:true};
+      if(pk&&(c.type===''||c.type==='VARCHAR(50)'))c.type=pk.type}
+  }else if(f==='fkc'){c.fk.col=el.value}
+  else if(f==='del'||f==='upd'){c.fk[f]=el.value}
+  else{c[f]=el.value.trim();if(f==='name'&&!c[f])c[f]='column_'+(t.cols.indexOf(c)+1)}
+  commit();renderAll();
+});
+let delArm=null;
+insp.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const t=T(sel.t);if(!t)return;const a=b.dataset.act,cid=b.dataset.c;
+  if(a==='close'){sel={t:null,c:null};renderAll();return}
+  if(a==='more'){open.has(cid)?open.delete(cid):open.add(cid);renderInspector();return}
+  if(a==='addcol'){const c=C('new_column','VARCHAR(50)');delete c.fkRef;t.cols.push(c);open.add(c.id);commit();renderAll();const inp=$('cn-'+c.id);if(inp){inp.focus();inp.select()}return}
+  if(a==='up'||a==='down'){const i=t.cols.findIndex(c=>c.id===cid),j=a==='up'?i-1:i+1;if(j<0||j>=t.cols.length)return;[t.cols[i],t.cols[j]]=[t.cols[j],t.cols[i]];commit();renderAll();return}
+  if(a==='delcol'){t.cols=t.cols.filter(c=>c.id!==cid);state.tables.forEach(x=>x.cols.forEach(c=>{if(c.fk&&c.fk.table===t.id&&c.fk.col===cid)c.fk=null}));if(sel.c===cid)sel.c=null;commit();renderAll();return}
+  if(a==='dup'){const copy=JSON.parse(JSON.stringify(t));copy.id=uid();copy.name=t.name+'_copy';copy.x=t.x+40;copy.y=t.y+40;const map={};copy.cols.forEach(c=>{const n=uid();map[c.id]=n;c.id=n});state.tables.push(copy);sel={t:copy.id,c:null};commit();renderAll();return}
+  if(a==='deltable'){
+    if(delArm!==t.id){delArm=t.id;b.textContent='Click again to delete '+t.name;setTimeout(()=>{if(delArm===t.id){delArm=null;const bb=$('b-deltable');if(bb)bb.textContent='Delete table'}},3000);return}
+    delArm=null;state.tables=state.tables.filter(x=>x.id!==t.id);state.tables.forEach(x=>x.cols.forEach(c=>{if(c.fk&&c.fk.table===t.id)c.fk=null}));sel={t:null,c:null};commit();renderAll();return}
+});
+function renderAll(){renderBoard();renderInspector()}
+
+/* ---------- toolbar ---------- */
+$('b-add').onclick=()=>{
+  const id=C('id','INT',{pk:1,ai:1});delete id.fkRef;
+  let n=1;while(findT(state,'new_table'+(n>1?'_'+n:'')))n++;
+  const t={id:uid(),name:'new_table'+(n>1?'_'+n:''),x:Math.round((vp.scrollLeft/zoom+60)/10)*10,y:Math.round((vp.scrollTop/zoom+60)/10)*10,muted:false,note:'',cols:[id]};
+  state.tables.push(t);sel={t:t.id,c:null};commit();renderAll();const i=$('t-name');if(i){i.focus();i.select()}
+};
+const setZoom=z=>{zoom=Math.min(1.6,Math.max(.35,Math.round(z*100)/100));sizeBoard()};
+$('b-zi').onclick=()=>setZoom(zoom+.1);$('b-zo').onclick=()=>setZoom(zoom-.1);
+function fit(){let W=0,H=0;board.querySelectorAll('.tbl').forEach(e=>{W=Math.max(W,e.offsetLeft+e.offsetWidth);H=Math.max(H,e.offsetTop+e.offsetHeight)});
+  if(!W)return setZoom(1);setZoom(Math.min(1,(vp.clientWidth-30)/(W+30),(vp.clientHeight-30)/(H+30)));vp.scrollTo({left:0,top:0})}
+$('b-fit').onclick=fit;
+let resetArm=false;
+$('b-reset').onclick=()=>{const b=$('b-reset');if(!resetArm){resetArm=true;b.classList.add('warn');b.textContent='Click again to reset';setTimeout(()=>{resetArm=false;b.classList.remove('warn');b.textContent='Reset to Up Bank'},3000);return}
+  resetArm=false;b.classList.remove('warn');b.textContent='Reset to Up Bank';state=defaults();sel={t:null,c:null};commit();renderAll();fit()};
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?$('b-redo').click():$('b-undo').click()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('b-redo').click()}
+  else if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else{sel={t:null,c:null};renderAll()}}
+});
+
+/* ---------- SQL modal ---------- */
+const SAMPLE='CREATE TABLE borrower (\n  b_id            INT           PRIMARY KEY,\n  b_name          VARCHAR(60)   NOT NULL,\n  b_mob           CHAR(10)      UNIQUE NOT NULL,\n  b_city          VARCHAR(50)   NOT NULL,\n  b_credit_score  DECIMAL(4,1)  CHECK (b_credit_score BETWEEN 300.0 AND 900.0)\n);';
+function openModal(tab){$('modal').hidden=false;$('m-sql').innerHTML=hlSQL(fullSQL());$('m-copymsg').className='msg';$('m-copymsg').textContent='CREATE TABLE statements in dependency order, ready for MySQL Workbench.';
+  if(!$('m-in').value)$('m-in').placeholder=SAMPLE;setTab(tab||'export')}
+function closeModal(){$('modal').hidden=true}
+function setTab(k){document.querySelectorAll('.mtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));$('tab-export').hidden=k!=='export';$('tab-import').hidden=k!=='import';if(k==='import')$('m-in').focus()}
+$('b-sql').onclick=()=>openModal('export');$('m-close').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+document.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('m-copy').onclick=()=>{const txt=fullSQL(),msg=$('m-copymsg');
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents($('m-sql'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg.className='msg';msg.textContent='SQL selected. Press Ctrl+C (or Cmd+C) to copy.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{msg.className='msg ok';msg.textContent='Copied. Paste it into MySQL Workbench.'},fallback)}catch(e){fallback()}};
+
+/* ---------- SQL parser ---------- */
+function matchParen(s,i){let d=0,q=null;for(let j=i;j<s.length;j++){const ch=s[j];if(q){if(ch==='\\'){j++;continue}if(ch===q)q=null;continue}
+  if(ch==="'"||ch==='"'||ch==='`'){q=ch;continue}if(ch==='(')d++;else if(ch===')'){d--;if(d===0)return j}}return -1}
+function splitTop(s){const out=[];let d=0,q=null,last=0;for(let j=0;j<s.length;j++){const ch=s[j];if(q){if(ch==='\\'){j++;continue}if(ch===q)q=null;continue}
+  if(ch==="'"||ch==='"'||ch==='`'){q=ch;continue}if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&d===0){out.push(s.slice(last,j));last=j+1}}out.push(s.slice(last));return out}
+const names=s=>s.split(',').map(x=>x.trim().replace(/[`"]/g,'').split(/\s+/)[0]).filter(Boolean);
+function acts(rest){const g=k=>{const m=rest.match(new RegExp('ON\\s+'+k+'\\s+(SET\\s+NULL|NO\\s+ACTION|SET\\s+DEFAULT|RESTRICT|CASCADE)','i'));return m?m[1].toUpperCase().replace(/\s+/g,' '):'RESTRICT'};
+  return {del:g('DELETE'),upd:g('UPDATE')}}
+function parseCol(p,fks){
+  const m=p.match(/^[`"]?(\w+)[`"]?\s+([\s\S]*)$/);if(!m)return null;const name=m[1],rest=m[2];
+  const tm=rest.match(/^(\w+)\s*/);if(!tm)return null;let type=tm[1].toUpperCase(),i=tm[0].length;
+  if(rest[i]==='('){const e=matchParen(rest,i);type+='('+rest.slice(i+1,e).replace(/\s*\n\s*/g,' ').trim()+')';i=e+1}
+  let r=rest.slice(i);const c={id:uid(),name,type,pk:false,ai:false,nn:false,uq:false,def:'',check:'',gen:'',fk:null};
+  let guard=0;
+  while(guard++<60){r=r.replace(/^\s+/,'');if(!r)break;let mm;
+    if(mm=r.match(/^(UNSIGNED|ZEROFILL)\b/i)){c.type+=' '+mm[1].toUpperCase();r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^PRIMARY\s+KEY\b/i)){c.pk=true;c.nn=true;r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^AUTO_INCREMENT\b/i)){c.ai=true;r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^NOT\s+NULL\b/i)){c.nn=true;r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^NULL\b/i)){r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^UNIQUE(\s+KEY)?\b/i)){c.uq=true;r=r.slice(mm[0].length)}
+    else if(mm=r.match(/^DEFAULT\s+/i)){r=r.slice(mm[0].length);let v;
+      if(r[0]==="'"||r[0]==='"'){const q=r[0];let j=1;while(j<r.length&&r[j]!==q){if(r[j]==='\\')j++;j++}v=r.slice(0,j+1)}
+      else if(r[0]==='('){v=r.slice(0,matchParen(r,0)+1)}
+      else{v=(r.match(/^[^\s,]+/)||[''])[0];if(r[v.length]==='('){const e=matchParen(r,v.length);v=r.slice(0,e+1)}}
+      c.def=v;r=r.slice(v.length)}
+    else if(mm=r.match(/^CHECK\s*\(/i)){const st=mm[0].length-1,e=matchParen(r,st);c.check=r.slice(st+1,e).trim();r=r.slice(e+1)}
+    else if(mm=r.match(/^(GENERATED\s+ALWAYS\s+)?AS\s*\(/i)){const st=mm[0].length-1,e=matchParen(r,st);c.gen=r.slice(st+1,e).trim();r=r.slice(e+1).replace(/^\s*(STORED|VIRTUAL)\b/i,'')}
+    else if(mm=r.match(/^REFERENCES\s+[`"]?(\w+)[`"]?\s*\(([^)]*)\)/i)){r=r.slice(mm[0].length);const a=acts(r);fks.push({col:name,t:mm[1],c:names(mm[2])[0],del:a.del,upd:a.upd});r=r.replace(/^(\s*ON\s+(DELETE|UPDATE)\s+(SET\s+NULL|NO\s+ACTION|SET\s+DEFAULT|RESTRICT|CASCADE))+/i,'')}
+    else if(mm=r.match(/^COMMENT\s+('[^']*'|"[^"]*")/i)){r=r.slice(mm[0].length)}
+    else{r=r.replace(/^\S+/,'')}
+  }
+  return c;
+}
+function parseSQL(src){
+  src=src.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/(^|\n)\s*(--|#)[^\n]*/g,'$1').replace(/\s--\s[^\n]*/g,' ');
+  const out=[],re=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"]?(?:\w+[`"]?\.[`"]?)?(\w+)[`"]?\s*\(/gi;let m;
+  while((m=re.exec(src))){const open=re.lastIndex-1,end=matchParen(src,open);if(end<0)break;const body=src.slice(open+1,end);re.lastIndex=end+1;
+    const t={name:m[1],cols:[],fks:[]},pk=[],uq=[];
+    splitTop(body).forEach(part=>{const p=part.trim();if(!p)return;let mm;
+      if(mm=p.match(/^(?:CONSTRAINT\s+\S+\s+)?PRIMARY\s+KEY\s*\(([^)]*)\)/i))pk.push(...names(mm[1]));
+      else if(mm=p.match(/^(?:CONSTRAINT\s+\S+\s+)?FOREIGN\s+KEY\s*(?:\w+\s*)?\(([^)]*)\)\s*REFERENCES\s+[`"]?(\w+)[`"]?\s*\(([^)]*)\)([\s\S]*)$/i)){const a=acts(mm[4]);t.fks.push({col:names(mm[1])[0],t:mm[2],c:names(mm[3])[0],del:a.del,upd:a.upd})}
+      else if(mm=p.match(/^(?:CONSTRAINT\s+\S+\s+)?UNIQUE(?:\s+(?:KEY|INDEX))?\s*(?:[`"]?\w+[`"]?\s*)?\(([^)]*)\)/i)){const n=names(mm[1]);if(n.length===1)uq.push(n[0])}
+      else if(/^(KEY|INDEX|CONSTRAINT|CHECK|FULLTEXT|SPATIAL)\b/i.test(p)){}
+      else{const c=parseCol(p,t.fks);if(c)t.cols.push(c)}});
+    t.cols.forEach(c=>{if(pk.some(n=>n.toLowerCase()===c.name.toLowerCase())){c.pk=true;c.nn=true}if(uq.some(n=>n.toLowerCase()===c.name.toLowerCase()))c.uq=true});
+    out.push(t)}
+  return out;
+}
+function doImport(replace){
+  const msg=$('m-inmsg'),src=$('m-in').value.trim()||($('m-in').value===''?'':'');
+  if(!src){msg.className='msg bad';msg.textContent='Paste at least one CREATE TABLE statement first.';return}
+  const parsed=parseSQL(src);
+  if(!parsed.length){msg.className='msg bad';msg.textContent='No CREATE TABLE statements found. Check the statement starts with CREATE TABLE name ( … ).';return}
+  if(replace)state={tables:[]};
+  let maxX=0;state.tables.forEach(t=>{maxX=Math.max(maxX,t.x+300)});
+  let k=0,added=0,updated=0;
+  parsed.forEach(p=>{const ex=findT(state,p.name);
+    if(ex){p.cols.forEach(c=>{const o=ex.cols.find(z=>z.name.toLowerCase()===c.name.toLowerCase());if(o)c.id=o.id});ex.cols=p.cols;updated++}
+    else{const x=replace?40+(k%4)*370:maxX+40+Math.floor(k/3)*370,y=replace?40+Math.floor(k/4)*400:40+(k%3)*330;k++;
+      state.tables.push({id:uid(),name:p.name,x,y,muted:false,note:'',cols:p.cols});added++}});
+  const miss=[];
+  parsed.forEach(p=>{const t=findT(state,p.name);p.fks.forEach(f=>{const c=t.cols.find(z=>z.name.toLowerCase()===f.col.toLowerCase()),rt=findT(state,f.t),rc=rt&&rt.cols.find(z=>z.name.toLowerCase()===String(f.c).toLowerCase());
+    if(c&&rt&&rc)c.fk={table:rt.id,col:rc.id,del:f.del,upd:f.upd,enf:true};else miss.push(p.name+'.'+f.col+' → '+f.t)})});
+  state.tables.forEach(t=>t.cols.forEach(c=>{if(c.fk&&!Col(T(c.fk.table),c.fk.col))c.fk=null}));
+  sel={t:null,c:null};commit();renderAll();if(replace)fit();
+  msg.className=miss.length?'msg bad':'msg ok';
+  msg.textContent=(added?added+' table'+(added>1?'s':'')+' added. ':'')+(updated?updated+' updated. ':'')+(miss.length?'Could not link: '+miss.join(', ')+' (add that table, then import again).':'Done.');
+  $('m-sql').innerHTML=hlSQL(fullSQL());
+}
+$('m-merge').onclick=()=>doImport(false);
+let repArm=false;
+$('m-replace').onclick=()=>{const b=$('m-replace');if(!repArm){repArm=true;b.classList.add('warn');b.textContent='Click again to replace everything';setTimeout(()=>{repArm=false;b.classList.remove('warn');b.textContent='Replace whole diagram'},3000);return}
+  repArm=false;b.classList.remove('warn');b.textContent='Replace whole diagram';doImport(true)};
+
+/* ---------- boot ---------- */
+const dl=document.createElement('datalist');dl.id='types';dl.innerHTML=TYPES.map(t=>'<option value="'+esc(t)+'">').join('');document.body.appendChild(dl);
+addEventListener('resize',()=>sizeBoard());
+renderAll();commit();
+requestAnimationFrame(()=>{if(vp.clientWidth<1460)fit()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{sizeBoard();drawLinks()});
+})();
+</script>
+
+</body></html>
