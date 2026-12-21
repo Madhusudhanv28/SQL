@@ -92,7 +92,7 @@ FROM customers;
 TRUNCATE TABLE customers;
 
 -- UPDATE: Modify existing records using a WHERE condition.
-UPDATE customers SET cust_city = 'Mumbai' WHERE cust_id = 1;
+UPDATE customers SET cust_city = 'Mumbai' WHERE cust_id = 4;
 
 -- DELETE: Remove records that satisfy the WHERE condition.
 DELETE FROM customers WHERE cust_id > 4;
@@ -415,9 +415,9 @@ SELECT TRIM('         Madhusudhan   V ');
 -- 12.6. REPEAT, REPLACE & REVERSE FUNCTIONS
 -- =========================================
 -- 1. REPEAT(): Repeats a specified string a given number of times.
---
 -- Here, the dollar symbol ($) is repeated 100 times.
-SELECT REPEAT('$', 100);
+
+-- SELECT REPEAT('$', 100);
 
 -- 2. REPLACE(): Replaces all occurrences of a specified substring with another substring.
 -- Syntax: REPLACE(original_string, old_string, new_string)
@@ -465,3 +465,240 @@ SELECT LPAD('423', 6, '0');
 -- 2. RPAD(): Adds characters to the right side of a string until it reaches the specified total length.
 -- Here, adds zeros to the right until the total length is 6.
 SELECT RPAD('423.1', 6, '0');
+
+-- =========================================
+-- 13. DATE AND TIME FUNCTIONS
+-- =========================================
+-- Date and time functions are used to retrieve, extract, manipulate, format and calculate dates and time values.
+
+-- 13.1. CURRENT DATE AND TIME FUNCTIONS
+
+-- 1. CURDATE(): Returns the current date in YYYY-MM-DD format.
+SELECT CURDATE();
+-- 2. CURTIME(): Returns the current time in HH:MM:SS format.
+SELECT CURTIME();
+-- 3. NOW(): Returns the current date and time in YYYY-MM-DD HH:MM:SS format.
+SELECT NOW();
+-- 4. CURRENT_TIMESTAMP(): Returns the current date and time. It performs the same basic operation as NOW().
+SELECT CURRENT_TIMESTAMP();
+
+-- 13.2. DATE EXTRACTION FUNCTIONS
+
+-- 1. DATE(): Extracts only the date portion from a date-time value. Removes the time portion.
+SELECT DATE('2026-08-18 11:41:06');
+-- 2. YEAR(): Extracts the year from a specified date or date-time value.
+SELECT YEAR('2022-12-30 08:30:16');
+-- 3. MONTH(): Extracts the month number (1 to 12) from a specified date.
+SELECT MONTH('2022-12-30 08:30:16');
+-- 4. DAY(): Extracts the day of the month (1 to 31) from a specified date.
+SELECT DAY('2022-12-30 08:30:16');
+-- 5. EXTRACT(): Extracts a specific part (year, month, day, etc.) from a date. Syntax: EXTRACT(unit FROM date),  Here, extracts the month number.
+SELECT EXTRACT(MONTH FROM '2022-12-30 08:30:16');
+
+-- 13.3. DATE_ADD() FUNCTION 
+
+-- DATE_ADD(): Adds a specified time interval to a given date or date-time value. Syntax: DATE_ADD(date, INTERVAL value unit)
+
+-- 1. Adding 25 minutes to the specified date-time.
+SELECT DATE_ADD('2022-12-30 08:30:16', INTERVAL 25 MINUTE);
+-- 2. Adding 25 years to the specified date-time.
+SELECT DATE_ADD('2022-12-30 08:30:16', INTERVAL 25 YEAR);
+-- 3. Adding 36 months (3 years) to the specified date. AS loan_end_date assigns a temporary name to the result column.
+SELECT DATE_ADD('2026-01-15', INTERVAL 36 MONTH) AS loan_end_date;
+
+-- 13.4. DATE_FORMAT() FUNCTION
+
+-- DATE_FORMAT():  Converts a date or date-time value into a specified display format.  Syntax: DATE_FORMAT(date, format)
+-- Common format specifiers:
+-- %D = Day of the month with suffix (30th)
+-- %M = Full month name (December)
+-- %Y = Four-digit year (2022)
+-- %h = Hour in 12-hour format (01 to 12)
+-- %i = Minutes (00 to 59)
+-- %p = AM or PM
+-- Example: Displays the date and time in a customized format.
+SELECT DATE_FORMAT('2022-12-30 08:30:16', '%D %M %Y %h:%i %p');
+
+-- 13.5. DATEDIFF() FUNCTION
+
+-- DATEDIFF(): Returns the number of days between two dates.
+-- Syntax: DATEDIFF(date1, date2)
+-- Important:
+-- The function calculates date1 - date2.
+-- If date1 is later than date2, the result is positive.
+-- If date1 is earlier than date2, the result is negative.
+-- Only the date portions are considered; time portions are ignored.
+
+SELECT DATEDIFF('2022-12-29', '2022-11-30');
+
+-- 13.6. HOUR, MINUTE AND SECOND FUNCTIONS
+
+-- 1. HOUR():  Extracts the hour component from a time value.
+SELECT HOUR('08:57:33');
+-- 2. MINUTE(): Extracts the minute component from a time value.
+SELECT MINUTE('08:57:33');
+-- 3. SECOND(): Extracts the second component from a time value.
+SELECT SECOND('08:57:33');
+
+-- 13.7. DAYNAME() AND MONTHNAME() FUNCTIONS
+
+-- 1. DAYNAME(): Returns the name of the weekday for a specified date. Example output: Sunday, Monday, Tuesday, etc.
+SELECT DAYNAME('2040-12-30 09:02:11');
+-- 2. MONTHNAME(): Returns the full name of the month for a specified date. Example output: January, February, December, etc.
+SELECT MONTHNAME('2020-12-30 09:02:11');
+
+-- 13.8. WEEKOFYEAR() FUNCTION
+
+-- WEEKOFYEAR():  Returns the week number of the year for a specified date.
+-- The result ranges from 1 to 53.
+-- Uses Monday as the first day of the week.
+SELECT WEEKOFYEAR('2021-12-30 09:02:11');
+
+-- =========================================
+-- 14. CONVERSION FUNCTIONS
+-- =========================================
+-- Conversion functions are used to convert a value from one data type into another data type.
+
+-- 14.1. CAST() FUNCTION
+
+-- CAST(): Converts a value from one data type into another. Syntax: CAST(value AS data_type)
+
+-- 1. Converts a string into a DATE data type.
+SELECT CAST('2026-12-09' AS DATE);
+
+-- 2. Converts a decimal value into a SIGNED integer. SIGNED represents a signed integer (can be positive or negative).
+-- In MySQL, converting 12.75 to SIGNED produces 13.
+SELECT CAST(12.75 AS SIGNED);
+
+-- 14.2. CONVERT() FUNCTION
+
+-- CONVERT(): Converts a value into a specified data type. Syntax: CONVERT(value, data_type)
+
+-- Converts the string '500000' into an UNSIGNED integer.
+-- UNSIGNED represents a non-negative integer.
+-- Then adds 1 to the converted value.
+SELECT CONVERT('500000', UNSIGNED) + 1;
+
+-- 14.3. IMPLICIT TYPE CONVERSION
+-- Implicit conversion: MySQL automatically converts a value from one data type to another when required by an operation.
+-- Here, the string '1' is automatically converted into a number.
+-- Therefore, the result is 501.
+SELECT 500 + '1';
+
+-- =========================================
+-- 15. CONDITIONAL AND NULL FUNCTIONS
+-- =========================================
+-- Conditional functions are used to perform logical checks and return results depending on specified conditions.
+-- NULL functions are used to identify, replace or handle NULL values.
+-- IMPORTANT: NULL represents a missing or unknown value.
+-- NULL is different from 0, an empty string ('') or a regular value.
+
+-- 15.1. COALESCE() FUNCTION
+
+-- COALESCE():  Returns the first non-NULL value from a list of expressions.  If every expression is NULL, it returns NULL. Syntax: COALESCE(value1, value2, value3, ...)
+-- Here, NULL is skipped and 'abc' is the first non-NULL value.
+SELECT COALESCE(NULL, 'abc', 'ghi', NULL);
+
+-- 15.2. IF() FUNCTION
+
+-- IF(): Checks a condition and returns one value if TRUE and another value if FALSE.
+-- Syntax: IF(condition, value_if_true, value_if_false)
+
+-- Example 1:
+-- 5 > 20 is FALSE. Therefore, returns 'LESSER'.
+SELECT IF(5 > 20, 'GREATER', 'LESSER');
+
+-- Example 2: Nested IF()
+-- Nested IF means using one IF() function inside another IF().
+-- First condition: 50 < 6 --> FALSE.
+-- Second condition: 5 < 1 --> FALSE.
+-- Since both conditions are FALSE, returns 'Both are false'.
+-- AS conditional_match assigns an alias to the result column.
+
+SELECT IF(50 < 6, '50 is less than 6', IF(5 < 1, '5 is less than 1', 'Both are false')) AS conditional_match;
+
+-- 15.3. IFNULL() FUNCTION
+
+-- IFNULL(): Checks whether a value is NULL. If the value is NULL, it returns the replacement value. Otherwise, it returns the original value.
+-- Syntax: IFNULL(expression, replacement_value)
+
+-- Example 1: The first argument is NULL. Therefore, returns 'HELLO'.
+SELECT IFNULL(NULL, 'HELLO');
+
+-- Example 2: The first argument is 'abc', which is not NULL. Therefore, returns the original value 'abc'.
+SELECT IFNULL('abc', 'HELLO');
+
+-- 15.4. ISNULL() FUNCTION
+-- ISNULL(): Checks whether an expression contains a NULL value.
+-- Returns 1 if the expression is NULL.
+-- Returns 0 if the expression is NOT NULL.
+-- Example 1: NULL value returns 1 (TRUE).
+SELECT ISNULL(NULL);
+-- Example 2: 'abc' is NOT NULL, so returns 0 (FALSE).
+SELECT ISNULL('abc');
+
+-- 15.5. NULLIF() FUNCTION
+-- NULLIF(): Compares two expressions. If both expressions are equal, returns NULL. If they are different, returns the first expression.
+-- Syntax: NULLIF(expression1, expression2)
+-- Here, both values are 10.
+-- Therefore, returns NULL.
+SELECT NULLIF(10, 10);
+
+-- 15.6. CASE STATEMENT (CONDITIONAL LOGIC)
+
+-- CASE: Used to perform multiple conditional checks in a SELECT statement.
+-- It works similarly to IF-ELSE IF-ELSE logic in programming.
+
+-- Syntax:
+-- CASE
+--     WHEN condition1 THEN result1
+--     WHEN condition2 THEN result2
+--     ELSE default_result
+-- END
+
+-- Explanation:
+-- 1. Checks whether cust_city is 'Bengaluru'.
+--    If TRUE, returns 'BLR'.
+-- 2. Otherwise, checks whether cust_city is 'Chennai'.
+--    If TRUE, returns 'CHN'.
+-- 3. Otherwise, checks whether cust_city is 'Mumbai'.
+--    If TRUE, returns 'MUM'.
+-- 4. If none of the conditions match, returns 'NA'.
+-- AS city_info assigns the temporary name city_info
+-- to the newly generated result column.
+-- SELECT * retrieves all existing columns from customers.
+-- CASE creates an additional calculated column.
+
+SELECT *,
+CASE
+           WHEN cust_city = 'Bengaluru' THEN 'BLR'
+           WHEN cust_city = 'Chennai' THEN 'CHN'
+           WHEN cust_city = 'Mumbai' THEN 'MUM'
+           ELSE 'NA'
+       END AS city_info
+FROM customers;
+
+-- =========================================
+-- 16. SQL ASSIGNMENT 1
+-- =========================================
+
+-- ASSIGNMENT:
+-- Use the CASE statement along with the UPDATE command
+-- to update customer records based on their city.
+-- Use ALTER TABLE to add a new column to the existing table.
+
+ALTER TABLE customers ADD COLUMN city_info VARCHAR(10);
+
+UPDATE customers
+SET city_info =
+    CASE
+        WHEN cust_city = 'Bengaluru' THEN 'BLR'
+        WHEN cust_city = 'Chennai' THEN 'CHN'
+        WHEN cust_city = 'Mumbai' THEN 'MUM'
+        ELSE 'NA'
+    END;
+    
+SELECT *
+FROM customers;
+
+
