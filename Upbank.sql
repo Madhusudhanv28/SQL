@@ -655,18 +655,6 @@ SELECT NULLIF(10, 10);
 --     WHEN condition2 THEN result2
 --     ELSE default_result
 -- END
-
--- Explanation:
--- 1. Checks whether cust_city is 'Bengaluru'.
---    If TRUE, returns 'BLR'.
--- 2. Otherwise, checks whether cust_city is 'Chennai'.
---    If TRUE, returns 'CHN'.
--- 3. Otherwise, checks whether cust_city is 'Mumbai'.
---    If TRUE, returns 'MUM'.
--- 4. If none of the conditions match, returns 'NA'.
--- AS city_info assigns the temporary name city_info
--- to the newly generated result column.
--- SELECT * retrieves all existing columns from customers.
 -- CASE creates an additional calculated column.
 
 SELECT *,
@@ -687,7 +675,7 @@ FROM customers;
 -- to update customer records based on their city.
 -- Use ALTER TABLE to add a new column to the existing table.
 
-ALTER TABLE customers ADD COLUMN city_info VARCHAR(10);
+ALTER TABLE customers ADD COLUMN city_info VARCHAR(3);
 
 UPDATE customers
 SET city_info =
@@ -697,8 +685,31 @@ SET city_info =
         WHEN cust_city = 'Mumbai' THEN 'MUM'
         ELSE 'NA'
     END;
-    
+
 SELECT *
 FROM customers;
+
+
+-- Use cases of the above functions 
+
+SELECT cust_name, IFNULL(cust_phone, 'not given') AS phone FROM customers;
+
+SELECT CONCAT(cust_id, '_', UPPER(SUBSTR(cust_name, 1, 2))) AS concatenated FROM customers;
+
+SELECT cust_name, IFNULL(cust_phone, cust_email) AS contact FROM customers;
+
+-- Aggregate and grouping 
+SELECT COUNT(*) FROM customers;
+SELECT COUNT(cust_is_loan_eligible) FROM customers; -- NULL are not counted
+SELECT MAX(cust_income), MIN(cust_income), SUM(cust_income), AVG(cust_income) FROM customers;
+
+SELECT cust_city, COUNT(*) FROM customers GROUP BY cust_city;
+SELECT cust_is_loan_eligible, COUNT(*) FROM customers GROUP BY cust_is_loan_eligible;
+SELECT cust_city, COUNT(*) FROM customers GROUP BY cust_city HAVING COUNT(*) > 1;
+
+SELECT cust_city, COUNT(*) FROM customers
+WHERE cust_is_loan_eligible = 1
+GROUP BY cust_city HAVING COUNT(*) > 1;
+
 
 
