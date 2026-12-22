@@ -667,7 +667,7 @@ CASE
 FROM customers;
 
 -- =========================================
--- 16. SQL ASSIGNMENT 1
+-- SQL ASSIGNMENT 1
 -- =========================================
 
 -- ASSIGNMENT:
@@ -690,26 +690,123 @@ SELECT *
 FROM customers;
 
 
--- Use cases of the above functions 
+-- USE CASE 1: NULL HANDLING FUNCTIONS
+
+-- IFNULL() replaces NULL values with a specified alternative.
+-- Here, if cust_phone is NULL, 'not given' will be displayed.
 
 SELECT cust_name, IFNULL(cust_phone, 'not given') AS phone FROM customers;
 
-SELECT CONCAT(cust_id, '_', UPPER(SUBSTR(cust_name, 1, 2))) AS concatenated FROM customers;
+-- IFNULL() can also use another column as a fallback.
 
 SELECT cust_name, IFNULL(cust_phone, cust_email) AS contact FROM customers;
 
--- Aggregate and grouping 
+-- USE CASE 2: STRING FUNCTIONS
+
+SELECT
+    CONCAT(
+        cust_id,
+        '_',
+        UPPER(SUBSTR(cust_name, 1, 2))
+    ) AS concatenated
+FROM customers;
+
+-- ============================================================
+-- 16. AGGREGATE FUNCTIONS AND GROUP BY
+-- ============================================================
+
+-- COUNT(*) counts all rows in the customers table, ncluding rows containing NULL values in individual columns.
+
 SELECT COUNT(*) FROM customers;
-SELECT COUNT(cust_is_loan_eligible) FROM customers; -- NULL are not counted
-SELECT MAX(cust_income), MIN(cust_income), SUM(cust_income), AVG(cust_income) FROM customers;
 
-SELECT cust_city, COUNT(*) FROM customers GROUP BY cust_city;
-SELECT cust_is_loan_eligible, COUNT(*) FROM customers GROUP BY cust_is_loan_eligible;
-SELECT cust_city, COUNT(*) FROM customers GROUP BY cust_city HAVING COUNT(*) > 1;
 
-SELECT cust_city, COUNT(*) FROM customers
+-- COUNT(column) counts only NON-NULL values in that column. NULL values are excluded from the count.
+
+SELECT COUNT(cust_is_loan_eligible) FROM customers;
+
+
+-- MAX()  : Returns the highest customer income.
+-- MIN()  : Returns the lowest customer income.
+-- SUM()  : Calculates the total customer income.
+-- AVG()  : Calculates the average customer income.
+--
+-- Note: These aggregate functions ignore NULL income values.
+
+SELECT
+    MAX(cust_income) AS maximum_income,
+    MIN(cust_income) AS minimum_income,
+    SUM(cust_income) AS total_income,
+    AVG(cust_income) AS average_income
+FROM customers;
+
+
+-- ============================================================
+-- SECTION 16.1: GROUP BY CLAUSE
+-- ============================================================
+
+-- GROUP BY cust_city groups customers according to their city.
+-- COUNT(*) calculates the number of customers in each city.
+
+SELECT
+    cust_city,
+    COUNT(*) AS total_customers
+FROM customers
+GROUP BY cust_city;
+
+
+-- Groups customers based on their loan eligibility status.
+-- Counts how many customers belong to each eligibility group.
+--
+-- Example:
+-- 1 = Loan eligible
+-- 0 = Not loan eligible
+-- NULL = Eligibility not specified
+
+SELECT
+    cust_is_loan_eligible,
+    COUNT(*) AS total_customers
+FROM customers
+GROUP BY cust_is_loan_eligible;
+
+
+-- ============================================================
+-- SECTION 16.2: HAVING CLAUSE
+-- ============================================================
+
+-- HAVING filters grouped results after GROUP BY is performed.
+-- Here, only cities having more than one customer are displayed.
+
+SELECT
+    cust_city,
+    COUNT(*) AS total_customers
+FROM customers
+GROUP BY cust_city
+HAVING COUNT(*) > 1;
+
+
+-- ============================================================
+-- SECTION 16.3: WHERE + GROUP BY + HAVING
+-- ============================================================
+
+-- WHERE filters individual rows BEFORE grouping.
+-- Only loan-eligible customers (value = 1) are considered.
+--
+-- GROUP BY groups the filtered customers by city.
+--
+-- HAVING filters the grouped results.
+-- Only cities with more than one eligible customer are displayed.
+--
+-- Execution order:
+-- 1. FROM
+-- 2. WHERE
+-- 3. GROUP BY
+-- 4. HAVING
+-- 5. SELECT
+
+SELECT
+    cust_city,
+    COUNT(*) AS total_customers
+FROM customers
 WHERE cust_is_loan_eligible = 1
-GROUP BY cust_city HAVING COUNT(*) > 1;
-
-
-
+GROUP BY cust_city
+HAVING COUNT(*) > 1;
