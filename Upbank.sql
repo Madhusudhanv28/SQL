@@ -715,15 +715,13 @@ FROM customers;
 -- 16. AGGREGATE FUNCTIONS AND GROUP BY
 -- ============================================================
 
--- COUNT(*) counts all rows in the customers table, ncluding rows containing NULL values in individual columns.
+-- COUNT(*) counts all rows in the customers table, including rows containing NULL values in individual columns.
 
 SELECT COUNT(*) FROM customers;
-
 
 -- COUNT(column) counts only NON-NULL values in that column. NULL values are excluded from the count.
 
 SELECT COUNT(cust_is_loan_eligible) FROM customers;
-
 
 -- MAX()  : Returns the highest customer income.
 -- MIN()  : Returns the lowest customer income.
