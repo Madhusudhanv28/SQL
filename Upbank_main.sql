@@ -166,3 +166,19 @@ SELECT * FROM kyc;
 SELECT * FROM loans;
 SELECT * FROM deposits;
 SELECT * FROM loan_repayments;
+
+-- ====================================
+-- JOINS
+-- =====================================
+
+-- INNER JOIN: Only customers who have loan
+SELECT c.cust_id,l.cust_id, c.cust_name, l.loan_id, l.loan_status
+FROM customers c INNER JOIN loans l ON c.cust_id = l.cust_id;
+
+-- 1 : 1 join: every customer with their  KYC status
+SELECT c.cust_id, c.cust_name, k.kyc_pan, k.kyc_status
+FROM customers c JOIN kyc k ON c.cust_id = k.cust_id;
+
+-- LEFT JOIN: every customer, NULLs where there is no loan
+SELECT c.cust_id,l.cust_id, c.cust_name, l.loan_id, l.loan_status
+FROM customers c LEFT JOIN loans l ON c.cust_id = l.cust_id;
