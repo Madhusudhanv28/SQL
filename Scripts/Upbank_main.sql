@@ -167,18 +167,398 @@ SELECT * FROM loans;
 SELECT * FROM deposits;
 SELECT * FROM loan_repayments;
 
--- ====================================
--- JOINS
--- =====================================
+-- ============================================================
+--             JOINS, SET OPERATORS AND CTAS
+-- ============================================================
 
--- INNER JOIN: Only customers who have loan
-SELECT c.cust_id,l.cust_id, c.cust_name, l.loan_id, l.loan_status
-FROM customers c INNER JOIN loans l ON c.cust_id = l.cust_id;
 
--- 1 : 1 join: every customer with their  KYC status
-SELECT c.cust_id, c.cust_name, k.kyc_pan, k.kyc_status
-FROM customers c JOIN kyc k ON c.cust_id = k.cust_id;
+-- ============================================================
+-- SECTION 1: INNER JOIN
+-- ============================================================
 
--- LEFT JOIN: every customer, NULLs where there is no loan
-SELECT c.cust_id,l.cust_id, c.cust_name, l.loan_id, l.loan_status
-FROM customers c LEFT JOIN loans l ON c.cust_id = l.cust_id;
+-- CONCEPT:
+-- INNER JOIN returns only matching records from both tables.
+--
+-- In this example:
+-- customers and loans are connected using cust_id.
+--
+-- Only customers who have taken loans will appear.
+-- Customers without loans will be excluded.
+--
+-- c and l are table aliases:
+-- c = customers
+-- l = loans
+--
+-- ON specifies the condition used to match records.
+
+SELECT
+    c.cust_id,
+    l.cust_id AS loan_customer_id,
+    c.cust_name,
+    l.loan_id,
+    l.loan_status
+FROM customers c
+INNER JOIN loans l
+    ON c.cust_id = l.cust_id;
+
+
+-- ============================================================
+-- SECTION 2: ONE-TO-ONE RELATIONSHIP (1:1 JOIN)
+-- ============================================================
+
+-- CONCEPT:
+-- One customer is associated with one KYC record.
+--
+-- The relationship is enforced using:
+-- 1. customers.cust_id = PRIMARY KEY
+-- 2. kyc.cust_id = FOREIGN KEY + UNIQUE
+--
+-- UNIQUE ensures that the same customer cannot have
+-- multiple KYC records.
+--
+-- JOIN retrieves customer details along with KYC information.
+
+SELECT
+    c.cust_id,
+    c.cust_name,
+    k.kyc_pan,
+    k.kyc_status
+FROM customers c
+JOIN kyc k
+    ON c.cust_id = k.cust_id;
+
+
+-- ============================================================
+-- SECTION 3: LEFT JOIN
+-- ============================================================
+
+-- CONCEPT:
+-- LEFT JOIN returns ALL records from the LEFT table
+-- and matching records from the RIGHT table.
+--
+-- If a customer does not have a loan:
+-- Loan-related columns will contain NULL.
+--
+-- Here:
+-- LEFT TABLE  = customers
+-- RIGHT TABLE = loans
+--
+-- Useful when we want all customers, including those
+-- who have not taken any loans.
+
+SELECT
+    c.cust_id,
+    c.cust_name,
+    l.loan_id,
+    l.loan_status
+FROM customers c
+LEFT JOIN loans l
+    ON c.cust_id = l.cust_id;
+
+
+-- ============================================================
+-- SECTION 4: FIND CUSTOMERS WITHOUT LOANS
+-- ============================================================
+
+-- CONCEPT:
+-- LEFT JOIN can be combined with WHERE IS NULL
+-- to identify records that do not have a match.
+--
+-- First, LEFT JOIN keeps all customers.
+-- Customers without loans receive NULL in loan_id.
+-- WHERE filters only those unmatched records.
+
+SELECT
+    c.cust_id,
+    c.cust_name
+FROM customers c
+LEFT JOIN loans l
+    ON c.cust_id = l.cust_id
+WHERE l.loan_id IS NULL;
+
+
+-- ============================================================
+-- SECTION 5: RIGHT JOIN
+-- ============================================================
+
+-- CONCEPT:
+-- RIGHT JOIN returns ALL records from the RIGHT table
+-- and matching records from the LEFT table.
+--
+-- Here:
+-- LEFT TABLE  = customers
+-- RIGHT TABLE = loans
+--
+-- Therefore, all loans will be displayed.
+-- Matching customer details will also be displayed.
+--
+-- If no matching customer exists, customer columns
+-- would contain NULL (although the FOREIGN KEY prevents
+-- this situation in our database).
+
+SELECT
+    c.cust_id,
+    c.cust_name,
+    l.loan_id,
+    l.loan_status
+FROM customers c
+RIGHT JOIN loans l
+    ON c.cust_id = l.cust_id;
+
+
+-- ============================================================
+-- SECTION 6: SWAPPING TABLES IN RIGHT JOIN
+-- ============================================================
+
+-- CONCEPT:
+-- Changing the position of tables changes which table
+-- is preserved by RIGHT JOIN.
+--
+-- Here customers is on the RIGHT side.
+-- Therefore, every customer will appear.
+--
+-- This produces the same result as:
+-- customers LEFT JOIN loans.
+--
+-- IMPORTANT:
+-- LEFT JOIN and RIGHT JOIN can achieve the same result
+-- by swapping the positions of the tables.
+
+SELECT
+    c.cust_id,
+    c.cust_name,
+    l.loan_id,
+    l.loan_status
+FROM loans l
+RIGHT JOIN customers c
+    ON c.cust_id = l.cust_id;
+
+
+-- ============================================================
+-- SECTION 7: SELF JOIN
+-- ============================================================
+
+-- CONCEPT:
+-- SELF JOIN means joining a table with itself.
+--
+-- It is useful when we need to compare records
+-- within the same table.
+--
+-- Here, we identify different customers living
+-- in the same city.
+--
+-- c1 and c2 are two aliases of the SAME customers table.
+--
+-- Condition 1:
+-- c1.cust_city = c2.cust_city
+-- Ensures both customers belong to the same city.
+--
+-- Condition 2:
+-- c1.cust_id < c2.cust_id
+-- Prevents a customer from matching with themselves.
+-- Also prevents duplicate reversed pairs.
+--
+-- Example:
+-- Arjun - Anu is displayed.
+-- Anu - Arjun is NOT displayed.
+
+SELECT
+    c1.cust_name AS customer_1,
+    c2.cust_name AS customer_2,
+    c1.cust_city
+FROM customers c1
+JOIN customers c2
+    ON c1.cust_city = c2.cust_city
+    AND c1.cust_id < c2.cust_id;
+
+
+-- ============================================================
+-- SECTION 8: JOINING THREE TABLES
+-- ============================================================
+
+-- CONCEPT:
+-- We can join multiple tables when they are connected
+-- through PRIMARY KEY and FOREIGN KEY relationships.
+--
+-- TABLE RELATIONSHIPS:
+--
+-- customers 1 ---- M loans
+-- loans     1 ---- M loan_repayments
+--
+-- FIRST JOIN:
+-- customers and loans are connected using cust_id.
+--
+-- SECOND JOIN:
+-- loans and loan_repayments are connected using loan_id.
+--
+-- This retrieves customer details, loan details,
+-- and repayment information together.
+--
+-- Since INNER JOIN is used, only matching records
+-- across all three tables will appear.
+--
+-- ORDER BY:
+-- First sorts customers alphabetically.
+-- Then sorts repayment dates in descending order.
+
+SELECT
+    c.cust_name,
+    l.loan_type,
+    r.rep_date,
+    r.rep_amount,
+    r.rep_status
+FROM customers c
+JOIN loans l
+    ON c.cust_id = l.cust_id
+JOIN loan_repayments r
+    ON l.loan_id = r.loan_id
+ORDER BY
+    c.cust_name,
+    r.rep_date DESC;
+
+
+-- ============================================================
+-- SECTION 9: MULTIPLE LEFT JOINS
+--          AND COUNT(DISTINCT)
+-- ============================================================
+
+-- CONCEPT:
+-- A customer can be BOTH a borrower and a saver.
+--
+-- Borrower = Customer who has taken a loan.
+-- Saver    = Customer who has a deposit.
+--
+-- We use LEFT JOIN twice to retain all customers.
+--
+-- FIRST LEFT JOIN:
+-- customers with loans.
+--
+-- SECOND LEFT JOIN:
+-- customers with deposits.
+--
+-- COUNT(DISTINCT l.loan_id):
+-- Counts unique loans for each customer.
+--
+-- COUNT(DISTINCT d.dep_id):
+-- Counts unique deposits for each customer.
+--
+-- WHY DISTINCT IS IMPORTANT:
+--
+-- Suppose Arjun has:
+-- 2 loans and 3 deposits.
+--
+-- Joining both tables directly produces:
+-- 2 x 3 = 6 combinations.
+--
+-- Without DISTINCT, COUNT(loan_id) would return 6
+-- instead of 2.
+--
+-- COUNT(DISTINCT) prevents this overcounting.
+--
+-- GROUP BY:
+-- Groups the result customer-wise.
+--
+-- Customers without loans or deposits will show 0
+-- for the corresponding COUNT.
+
+SELECT
+    c.cust_name,
+    COUNT(DISTINCT l.loan_id) AS loans_taken,
+    COUNT(DISTINCT d.dep_id) AS deposits_held
+FROM customers c
+LEFT JOIN loans l
+    ON l.cust_id = c.cust_id
+LEFT JOIN deposits d
+    ON d.cust_id = c.cust_id
+GROUP BY
+    c.cust_id,
+    c.cust_name;
+
+
+-- ============================================================
+-- SECTION 10: SET OPERATORS - UNION
+-- ============================================================
+
+-- CONCEPT:
+-- UNION combines the results of two or more SELECT queries.
+--
+-- It removes duplicate rows from the final result.
+--
+-- Both SELECT statements must have:
+-- 1. The same number of columns.
+-- 2. Corresponding columns with compatible data types.
+--
+-- Here:
+-- First query retrieves customer cities.
+-- Second query retrieves loan branch names.
+--
+-- Duplicate city/branch names appear only once.
+
+SELECT cust_city
+FROM customers
+
+UNION
+
+SELECT loan_branch
+FROM loans;
+
+
+-- ============================================================
+-- SECTION 11: SET OPERATORS - UNION ALL
+-- ============================================================
+
+-- CONCEPT:
+-- UNION ALL combines results from multiple SELECT queries
+-- WITHOUT removing duplicate rows.
+--
+-- Unlike UNION, it preserves all occurrences.
+--
+-- Example:
+-- If Bengaluru appears 3 times in the first query
+-- and 3 times in the second query,
+-- UNION ALL retains all 6 occurrences.
+--
+-- UNION ALL is generally faster than UNION because
+-- it does not need to eliminate duplicates.
+
+SELECT cust_city
+FROM customers
+
+UNION ALL
+
+SELECT loan_branch
+FROM loans;
+
+
+-- ============================================================
+-- SECTION 12: CTAS (CREATE TABLE AS SELECT)
+-- ============================================================
+
+-- CONCEPT:
+-- CTAS stands for CREATE TABLE AS SELECT.
+--
+-- It creates a new table using the result of a SELECT query.
+--
+-- Here:
+-- A new table named customers_bengaluru_copy is created.
+-- Only customers belonging to Bengaluru are copied.
+--
+-- IMPORTANT:
+-- CTAS copies the selected data and column definitions,
+-- but does NOT automatically copy the original table's
+-- PRIMARY KEY, FOREIGN KEY, UNIQUE and CHECK constraints.
+--
+-- It is useful for:
+-- 1. Creating backup or snapshot tables.
+-- 2. Creating filtered datasets.
+-- 3. Preparing data for analysis.
+-- 4. Creating temporary working datasets.
+
+CREATE TABLE customers_bengaluru_copy AS
+SELECT *
+FROM customers
+WHERE cust_city = 'Bengaluru';
+
+SELECT *
+FROM customers_bengaluru_copy;
+
