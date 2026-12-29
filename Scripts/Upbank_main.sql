@@ -562,3 +562,215 @@ WHERE cust_city = 'Bengaluru';
 SELECT *
 FROM customers_bengaluru_copy;
 
+-- ============================================================
+-- SECTION 13: TRANSACTION CONTROL LANGUAGE (TCL)
+-- ============================================================
+
+-- CONCEPTS:
+-- TCL is used to manage transactions in a database.
+-- It helps maintain data consistency and control changes.
+
+-- Commands:
+-- COMMIT       : Permanently saves changes.
+-- ROLLBACK     : Undoes changes made in a transaction.
+-- SAVEPOINT    : Creates a temporary point within a transaction.
+-- ROLLBACK TO  : Reverts changes up to a specified savepoint.
+-- AUTOCOMMIT   : Controls automatic transaction commits.
+
+
+-- 13.1: DISABLE AUTOCOMMIT
+-- Changes will not be committed automatically.
+
+SET AUTOCOMMIT = 0;
+
+
+-- 13.2: START A TRANSACTION
+-- Begins a transaction to execute multiple SQL statements together.
+
+START TRANSACTION;
+
+
+-- 13.3: INSERT CUSTOMER DETAILS
+-- Adds a new customer record to the customers table.
+
+INSERT INTO customers (
+    cust_id, cust_name, cust_mob, cust_email, cust_city, cust_dob,
+    cust_income, cust_credit_score, cust_is_loan_eligible, cust_joined_on
+)
+VALUES (
+    7, 'Lakshmi', '8561234567', 'lakshmi@gmail.com', 'Tirupathi',
+    '1995-01-15', 600000, 760.0, 1, '2026-12-01'
+);
+
+
+-- 13.4: INSERT KYC DETAILS
+-- Adds KYC information for the newly inserted customer.
+-- KYC verification is currently pending.
+
+INSERT INTO kyc (
+    cust_id, kyc_aadhar, kyc_pan, kyc_address, kyc_id_proof,
+    kyc_status, kyc_verified_on, kyc_verified_by
+)
+VALUES (
+    7, '890123456789', 'QRSTL7890G',
+    '5 Gandhi road, Tirupathi', 'aadhaar',
+    'pending', NULL, NULL
+);
+
+
+-- 13.5: CREATE FIRST SAVEPOINT
+-- Creates a checkpoint named sp1.
+-- We can roll back to this point if required.
+
+SAVEPOINT sp1;
+
+
+-- 13.6: UPDATE CUSTOMER CREDIT SCORE
+-- Updates the credit score of customer 7 from 760 to 800.
+
+UPDATE customers
+SET cust_credit_score = 800.0
+WHERE cust_id = 7;
+
+
+-- 13.7: CREATE SECOND SAVEPOINT
+-- Creates another checkpoint after the UPDATE operation.
+
+SAVEPOINT sp2;
+
+
+-- 13.8: DELETE KYC RECORD
+-- Deletes the KYC record belonging to customer 7.
+
+DELETE FROM kyc
+WHERE cust_id = 7;
+
+
+-- 13.9: ROLLBACK TO SAVEPOINT
+-- Reverts changes made after savepoint sp2.
+-- The DELETE operation is undone.
+-- The UPDATE operation remains intact.
+
+ROLLBACK TO sp2;
+
+
+-- 13.10: VERIFY THE CHANGES
+-- Displays customer and KYC records to verify the transaction.
+
+SELECT * FROM customers;
+
+SELECT * FROM kyc;
+
+
+-- 13.11: COMMIT TRANSACTION
+-- Permanently saves all changes made in this transaction.
+
+COMMIT;
+
+
+-- 13.12: ENABLE AUTOCOMMIT
+-- Restores automatic transaction committing.
+
+SET AUTOCOMMIT = 1;
+
+
+
+-- ============================================================
+-- SECTION 14: SUBQUERIES
+-- ============================================================
+
+-- CONCEPTS:
+-- A subquery is a query written inside another SQL query.
+-- The inner query executes to provide results to the outer query.
+
+-- Types of subqueries used below:
+-- 1. Subquery with aggregate functions
+-- 2. Subquery with IN operator
+-- 3. Subquery with NOT IN operator
+-- 4. Scalar subquery
+-- 5. Subquery with multiple conditions
+
+
+-- 14.1: CUSTOMER-WISE TOTAL DEPOSIT AMOUNT
+-- Calculates the total deposit amount held by each customer.
+-- SUM() calculates the total deposit amount.
+-- GROUP BY groups deposits customer-wise.
+-- ORDER BY sorts customers from highest to lowest deposit amount.
+
+SELECT
+    c.cust_id,
+    c.cust_name,
+    SUM(d.dep_amt) AS total_amount
+FROM customers c
+JOIN deposits d
+    ON c.cust_id = d.cust_id
+GROUP BY
+    c.cust_id
+ORDER BY
+    total_amount DESC;
+
+
+-- 14.2: DISPLAY CUSTOMERS WITH THEIR LOAN DETAILS
+-- Uses INNER JOIN to retrieve matching customer and loan records.
+-- Only customers having corresponding loan records are displayed.
+
+SELECT *
+FROM customers c
+JOIN loans l
+    ON c.cust_id = l.cust_id;
+
+
+-- 14.3: SUBQUERY USING IN OPERATOR
+-- Retrieves customers who have taken at least one loan.
+-- Inner query returns customer IDs from the loans table.
+-- IN checks whether the customer ID exists in the subquery result.
+
+SELECT *
+FROM customers
+WHERE cust_id IN (
+    SELECT cust_id
+    FROM loans
+);
+
+
+-- 14.4: SUBQUERY USING NOT IN OPERATOR
+-- Retrieves customers who have not taken any loans.
+-- NOT IN excludes customer IDs returned by the inner query.
+
+SELECT *
+FROM customers
+WHERE cust_id NOT IN (
+    SELECT cust_id
+    FROM loans
+);
+
+
+-- 14.5: SUBQUERY USING AVG() AND NOT IN
+-- This query is to find out who have more than avg credit score and have not taken loans.
+
+-- Inner Query 1:
+-- Calculates the average credit score of all customers.
+
+-- Inner Query 2:
+-- Retrieves customer IDs that exist in the loans table.
+
+-- Outer Query:
+-- Returns customers satisfying both conditions.
+
+SELECT *
+FROM customers
+WHERE cust_credit_score > (
+    SELECT AVG(cust_credit_score)
+    FROM customers
+)
+AND cust_id NOT IN (
+    SELECT cust_id
+    FROM loans
+);
+
+
+
+
+
+
+
