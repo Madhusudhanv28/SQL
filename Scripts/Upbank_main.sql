@@ -768,9 +768,181 @@ AND cust_id NOT IN (
     FROM loans
 );
 
+-- 14.6: SUBQUERY USING ANY OPERATOR
+-- Finds loans greater than or equal to at least one loan
+-- taken by customer 3.
+-- ANY checks whether at least one comparison is TRUE.
+-- >= ANY effectively compares against the minimum value.
+
+SELECT *
+FROM loans
+WHERE loan_amt >= ANY (
+    SELECT loan_amt
+    FROM loans
+    WHERE cust_id = 3
+);
 
 
+-- 14.7: SUBQUERY USING ANY WITH AND CONDITION
+-- Finds loans belonging to other customers that are greater
+-- than or equal to at least one loan taken by customer 3.
+-- cust_id != 3 excludes customer 3's own loans.
+
+SELECT *
+FROM loans
+WHERE loan_amt >= ANY (
+    SELECT loan_amt
+    FROM loans
+    WHERE cust_id = 3
+)
+AND cust_id != 3;
 
 
+-- 14.3: SUBQUERY USING ALL OPERATOR
+-- Finds loans greater than or equal to every loan
+-- taken by customer 3.
+-- ALL checks whether every comparison is TRUE.
+-- >= ALL effectively compares against the maximum value.
+
+SELECT *
+FROM loans
+WHERE loan_amt >= ALL (
+    SELECT loan_amt
+    FROM loans
+    WHERE cust_id = 3
+);
 
 
+-- 14.4: SUBQUERY USING ALL WITH AND CONDITION
+-- Finds loans belonging to other customers that are greater
+-- than or equal to the maximum loan taken by customer 3.
+-- cust_id != 3 excludes customer 3's own loans.
+
+SELECT *
+FROM loans
+WHERE loan_amt >= ALL (
+    SELECT loan_amt
+    FROM loans
+    WHERE cust_id = 3
+)
+AND cust_id != 3;
+
+
+-- 14.5: CORRELATED SUBQUERY
+-- Finds the highest loan taken by each customer.
+-- The inner query refers to cust_id from the outer query.
+-- MAX() calculates the highest loan for each customer.
+
+SELECT *
+FROM loans l1
+WHERE l1.loan_amt = (
+    SELECT MAX(l2.loan_amt)
+    FROM loans l2
+    WHERE l2.cust_id = l1.cust_id
+);
+
+
+-- 14.6: ROW SUBQUERY USING IN
+-- Finds the biggest loan taken by every customer.
+-- Inner Query: Finds the maximum loan amount for each customer.
+-- Outer Query: Matches cust_id and loan_amt with the inner query.
+
+SELECT *
+FROM loans
+WHERE (cust_id, loan_amt) IN (
+    SELECT
+        cust_id,
+        MAX(loan_amt)
+    FROM loans
+    GROUP BY cust_id
+);
+
+
+-- 14.7: CORRELATED SUBQUERY WITH JOIN
+-- Finds the highest loan taken by every customer
+-- JOIN connects loans and customers using cust_id.
+-- Correlated subquery finds the maximum loan per customer.
+
+SELECT *
+FROM loans l1
+WHERE l1.loan_amt = (
+    SELECT MAX(l2.loan_amt)
+    FROM loans l2
+    WHERE l2.cust_id = l1.cust_id
+);
+
+-- ASSIGNMENT 1 : Find the same as above along with their customer details.
+SELECT *
+FROM loans l1
+JOIN customers c
+    ON c.cust_id = l1.cust_id
+WHERE l1.loan_amt = (
+    SELECT MAX(l2.loan_amt)
+    FROM loans l2
+    WHERE l2.cust_id = l1.cust_id
+);
+
+
+-- 14.8: SUBQUERY USING EXISTS
+-- Retrieves customers who are savers (have deposits).
+-- EXISTS checks whether a matching deposit record exists.
+-- Returns a customer if at least one deposit record is found.
+
+SELECT
+    cust_id,
+    cust_name
+FROM customers c
+WHERE EXISTS (
+    SELECT 1
+    FROM deposits d
+    WHERE d.cust_id = c.cust_id
+);
+
+
+-- 14.9: SUBQUERY USING NOT EXISTS
+-- Retrieves customers who have never taken a loan.
+-- NOT EXISTS checks whether no matching loan record exists.
+
+SELECT
+    cust_id,
+    cust_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM loans l
+    WHERE l.cust_id = c.cust_id
+);
+
+
+-- 14.10: SUBQUERY USING MULTIPLE NOT EXISTS
+-- Retrieves customers who have neither loans nor deposits.
+-- First NOT EXISTS checks for the absence of loans.
+-- Second NOT EXISTS checks for the absence of deposits.
+-- Both conditions must be TRUE.
+
+SELECT
+    cust_id,
+    cust_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM loans l
+    WHERE l.cust_id = c.cust_id
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM deposits d
+    WHERE d.cust_id = c.cust_id
+);
+
+-- Assignment 2: Finds the total expected interest earned
+-- for every type of loan, excluding closed loans.
+SELECT
+    loan_type,
+    ROUND(
+        SUM(loan_amt * interest_rate * time_period / 1200.0),
+        2
+    ) AS total_interest_earned
+FROM loans
+WHERE loan_status != 'closed'
+GROUP BY loan_type;
